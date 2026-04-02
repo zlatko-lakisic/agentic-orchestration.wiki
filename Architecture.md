@@ -20,7 +20,7 @@
 agentic-orchestration-tool/config/
 ├── workflows/           # Static workflow YAML; routable files add top-level `meta`
 ├── agent_providers/    # One YAML per agent template (dynamic catalog)
-└── mcp_providers/      # One YAML per MCP template (streamable HTTP, refs, env gates)
+└── mcp_providers/      # One YAML per MCP template (streamable HTTP, stdio, refs, env gates)
 ```
 
 ## Orchestration modules (selected)
@@ -29,7 +29,7 @@ Under `agentic-orchestration-tool/orchestration/`:
 
 - `runner.py` — Build workflow, crew lifecycle.
 - `dynamic_planner.py` — Planning, iterative rounds, controller, synthesis, eval hooks.
-- `mcp_providers_catalog.py` — Load/merge MCP YAML, env substitution, credential filtering, planner hints.
+- `mcp_providers_catalog.py` — Load/merge MCP YAML, env substitution, credential filtering, planner hints; resolves `streamable_http` and `stdio` blocks into CrewAI MCP configs.
 - `orchestrator_session.py` — Session JSON under `__orchestrator_sessions__/`.
 - `learning_store.py` — Traces, stats, pending ratings under `__orchestrator_learning__/`.
 - `knowledge_base.py` — SQLite FTS under `__orchestrator_kb__/`.

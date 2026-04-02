@@ -13,7 +13,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 |--------|------|
 | Repository layout, components, data directories | [Architecture](Architecture) |
 | Full list of shipped **agent provider** YAML templates | [Agent-provider-catalog](Agent-provider-catalog) |
-| Shipped **MCP** integrations (Home Assistant, search) | [MCP-providers](MCP-providers) |
+| Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [MCP-providers](MCP-providers) |
 | Static workflows, router mode, `meta` blocks | [Workflows-and-router](Workflows-and-router) |
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [Dynamic-planning](Dynamic-planning) |
 | Sessions, learning loop, KB, answer cache | [Sessions-learning-and-knowledge-base](Sessions-learning-and-knowledge-base) |

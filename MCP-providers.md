@@ -7,70 +7,96 @@ The tool loads MCP **templates** from `agentic-orchestration-tool/config/mcp_pro
 Each file is a **single** mapping (not a list) with at least:
 
 - **`id`** — Stable identifier referenced by the planner / plan JSON.
-- **`description`** — Human-readable summary for docs and debugging.
-- **`planner_hint`** — Short text injected into planner context so the model knows when to attach this MCP.
+- **`description`** — What the server does in context (human + planner).
+- **`planner_hint`** — When the planner should attach this MCP.
+- **`capabilities`** — Tool surface / behavior at a glance (optional but recommended for shipped entries).
+- **`good_for`** — Task patterns and pairing hints (optional).
 - **`user_goal_keywords`** (optional) — Keyword hints for relevance / pruning.
-- **`required_env`** / **`required_env_any`** (optional) — Credential gating; entries are dropped if env is missing.
+- **`required_env`** / **`required_env_any`** (optional) — Credential or opt-in gating; entries are dropped if env is missing/empty.
 
-Connection shapes used in this repo:
+Connection shapes:
 
-- **`streamable_http`** — `url` and optional `headers`; `${VAR}` placeholders are expanded from the environment.
+- **`streamable_http`** — `url` and optional `headers`; `${VAR}` placeholders expand from the environment.
+- **`stdio`** — `command`, `args`, optional `env` — local subprocess (e.g. `npx`, `python -m …`). Same expansion rules for args/env values.
 
-Upstream protocol reference: [Model Context Protocol](https://modelcontextprotocol.io/).
+Upstream protocol: [Model Context Protocol](https://modelcontextprotocol.io/).
 
 ## Curated MCP directory (community)
 
-The **[awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers)** list (maintained on GitHub) groups thousands of third-party MCP server implementations by category (search, home automation, databases, and so on). It is a **discovery index**, not an endorsement list. Use it to find servers to run yourself, then wire them into this project via new YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`.
+The **[awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers)** list groups thousands of third-party MCP implementations by category. It is a **discovery index**, not an endorsement list. Use it to find servers to run yourself, then wire them into this project via new YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`.
 
 ### Mapping: this repo’s YAML ↔ awesome-mcp-servers
 
-The table below links **each shipped `config/mcp_providers/*.yaml` `id`** to **related entries** in awesome-mcp-servers. Those GitHub projects are **alternative or complementary** MCP hosts for the same *kind* of capability; they are **not** what this repo calls by default.
+Related listings are **alternatives or complements** for the same *kind* of capability; they are **not** necessarily what this repo invokes by default.
 
-| Catalog `id` | What we connect to by default | Related listings on [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (examples) |
-|--------------|-------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `home_assistant` | **Official** [Home Assistant MCP integration](https://www.home-assistant.io/integrations/mcp_server/) — Streamable HTTP at `/api/mcp` with a long-lived token (see YAML). | Same problem space as community servers indexed under **Home automation** / **Other tools**, e.g. [allenporter/mcp-server-home-assistant](https://github.com/allenporter/mcp-server-home-assistant), [tevonsb/homeassistant-mcp](https://github.com/tevonsb/homeassistant-mcp). Those typically target HA over different transports or scopes; prefer the official integration when you control the HA instance. |
-| `search_brave` | **Brave Search** via a **Streamable HTTP** MCP URL you set in `BRAVE_SEARCH_MCP_URL`, with `BRAVE_SEARCH_API_KEY` (see YAML). | **Search & data extraction** section lists Brave-oriented MCP servers, e.g. [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server), [mikechao/brave-search-mcp](https://github.com/mikechao/brave-search-mcp). Useful if you self-host or need a reference implementation; point your env at whichever server matches your deployment. |
-| `search_tavily` | **Tavily**’s hosted MCP endpoint with API key in the URL (default pattern in YAML). | **Search & data extraction** section lists Tavily-related MCP servers, e.g. [tavily-ai/tavily-mcp](https://github.com/tavily-ai/tavily-mcp), [Tomatio13/mcp-server-tavily](https://github.com/Tomatio13/mcp-server-tavily), [kshern/mcp-tavily](https://github.com/kshern/mcp-tavily). Our default uses Tavily’s documented remote MCP URL; community repos may help for self-hosted or stdio transports. |
-
-When awesome-mcp-servers reorganizes sections, search that README for “Brave”, “Tavily”, or “Home Assistant” to find the current bullet list.
+| Catalog `id` | What we wire by default | Example related entries on [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) |
+|--------------|-------------------------|---------------------------------------------------------------------------------------------------|
+| `home_assistant` | Official [Home Assistant MCP](https://www.home-assistant.io/integrations/mcp_server/) — Streamable HTTP `/api/mcp`, bearer token. | [allenporter/mcp-server-home-assistant](https://github.com/allenporter/mcp-server-home-assistant), [tevonsb/homeassistant-mcp](https://github.com/tevonsb/homeassistant-mcp) |
+| `search_brave` | Your Brave Search MCP **Streamable HTTP** URL (`BRAVE_SEARCH_MCP_URL`) + API key. | [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server), [mikechao/brave-search-mcp](https://github.com/mikechao/brave-search-mcp) |
+| `search_tavily` | Tavily **hosted** MCP URL (API key; default pattern in YAML). | [tavily-ai/tavily-mcp](https://github.com/tavily-ai/tavily-mcp), [Tomatio13/mcp-server-tavily](https://github.com/Tomatio13/mcp-server-tavily), [kshern/mcp-tavily](https://github.com/kshern/mcp-tavily) |
+| `search_exa` | **Exa** via official npm server (`exa-mcp-server`) and `EXA_API_KEY`. | [exa-labs/exa-mcp-server](https://github.com/exa-labs/exa-mcp-server) (see also hosted `https://mcp.exa.ai/mcp` in their docs) |
+| `fetch_url` | Official **fetch** server (`python -m mcp_server_fetch`); PyPI `mcp-server-fetch`. | [modelcontextprotocol/server-fetch](https://github.com/modelcontextprotocol/servers) — **Search & data extraction** |
+| `memory_knowledge_graph` | Official **memory** server (`@modelcontextprotocol/server-memory`). | [modelcontextprotocol/server-memory](https://github.com/modelcontextprotocol/servers) — **Knowledge & Memory** |
+| `filesystem_local` | Official **filesystem** server (`@modelcontextprotocol/server-filesystem`) + one allowed path. | [modelcontextprotocol/server-filesystem](https://github.com/modelcontextprotocol/servers) — **File Systems** |
 
 ## Inventory (repository)
 
-| `id` | Purpose | Required environment |
-|------|---------|----------------------|
-| `home_assistant` | Home Assistant entities/tools via Assist MCP (Streamable HTTP). | `HOME_ASSISTANT_URL`, `HOME_ASSISTANT_TOKEN` |
-| `search_brave` | Web search via Brave Search MCP. | One of: `BRAVE_SEARCH_API_KEY`; URL may use `BRAVE_SEARCH_MCP_URL` |
-| `search_tavily` | Web search via Tavily-hosted MCP. | One of: `TAVILY_API_KEY` (key embedded in default URL pattern) |
+| `id` | Transport | Purpose | Required environment / opt-in |
+|------|-----------|---------|--------------------------------|
+| `home_assistant` | `streamable_http` | HA entities/actions via official MCP integration. | `HOME_ASSISTANT_URL`, `HOME_ASSISTANT_TOKEN` |
+| `search_brave` | `streamable_http` | Web search via your Brave-compatible MCP host. | `BRAVE_SEARCH_API_KEY` (+ `BRAVE_SEARCH_MCP_URL` per YAML) |
+| `search_tavily` | `streamable_http` | Web search via Tavily-hosted MCP. | `TAVILY_API_KEY` |
+| `search_exa` | `stdio` | Exa web + code-context search. | `EXA_API_KEY` |
+| `fetch_url` | `stdio` | Fetch and normalize a **known** URL for the model. | `AGENTIC_MCP_FETCH_ENABLED` + `pip install mcp-server-fetch` |
+| `memory_knowledge_graph` | `stdio` | In-process knowledge graph memory tools. | `AGENTIC_MCP_MEMORY_MCP_ENABLED` (+ `npx` / Node) |
+| `filesystem_local` | `stdio` | Read/write under one allowed directory root. | `FILESYSTEM_MCP_ALLOWED_DIRECTORY` (absolute path) |
 
-### `home_assistant`
+### Notes per id
+
+#### `home_assistant`
 
 - **Docs:** [Home Assistant MCP Server](https://www.home-assistant.io/integrations/mcp_server/)
-- **URL pattern:** `${HOME_ASSISTANT_URL}/api/mcp` (no trailing slash on the base URL env value).
-- **Auth:** `Authorization: Bearer ${HOME_ASSISTANT_TOKEN}` (long-lived access token).
-- **Awesome list (community equivalents):** [allenporter/mcp-server-home-assistant](https://github.com/allenporter/mcp-server-home-assistant), [tevonsb/homeassistant-mcp](https://github.com/tevonsb/homeassistant-mcp).
+- **Auth:** `Authorization: Bearer ${HOME_ASSISTANT_TOKEN}`
 
-### `search_brave`
+#### `search_brave`
 
-- **Streamable HTTP** endpoint from `BRAVE_SEARCH_MCP_URL` (configure per your Brave MCP deployment).
-- **API key:** `BRAVE_SEARCH_API_KEY` (or satisfy `required_env_any` as defined in YAML).
-- **Awesome list (Brave search MCP examples):** [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server), [mikechao/brave-search-mcp](https://github.com/mikechao/brave-search-mcp).
+- Point `BRAVE_SEARCH_MCP_URL` at **your** Streamable HTTP endpoint (self-hosted or vendor).
+- **Awesome:** [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server), [mikechao/brave-search-mcp](https://github.com/mikechao/brave-search-mcp).
 
-### `search_tavily`
+#### `search_tavily`
 
-- **Default URL:** Tavily remote MCP with query parameter `tavilyApiKey=${TAVILY_API_KEY}`.
-- **Docs:** [Tavily MCP guide](https://docs.tavily.com/guides/mcp)
-- **Awesome list (Tavily MCP examples):** [tavily-ai/tavily-mcp](https://github.com/tavily-ai/tavily-mcp), [Tomatio13/mcp-server-tavily](https://github.com/Tomatio13/mcp-server-tavily), [kshern/mcp-tavily](https://github.com/kshern/mcp-tavily).
+- Default URL pattern: [Tavily MCP guide](https://docs.tavily.com/guides/mcp)
+- **Awesome:** [tavily-ai/tavily-mcp](https://github.com/tavily-ai/tavily-mcp), [Tomatio13/mcp-server-tavily](https://github.com/Tomatio13/mcp-server-tavily), [kshern/mcp-tavily](https://github.com/kshern/mcp-tavily).
+
+#### `search_exa`
+
+- **Docs / keys:** [Exa MCP](https://docs.exa.ai/reference/exa-mcp)
+- Runs `npx -y exa-mcp-server` with `EXA_API_KEY` in the subprocess environment.
+
+#### `fetch_url`
+
+- Install: `pip install mcp-server-fetch` into the **same** Python environment as `main.py`.
+- Set `AGENTIC_MCP_FETCH_ENABLED=1` so the catalog entry is not hidden by credential filtering.
+
+#### `memory_knowledge_graph`
+
+- Runs `npx -y @modelcontextprotocol/server-memory`. Set `AGENTIC_MCP_MEMORY_MCP_ENABLED=1` for opt-in.
+
+#### `filesystem_local`
+
+- Set `FILESYSTEM_MCP_ALLOWED_DIRECTORY` to an **absolute** path. The model’s file tools are scoped to that root only.
 
 ## Adding a new MCP
 
-1. Create `config/mcp_providers/<id>.yaml` with unique `id`.
-2. Set `required_env` / `required_env_any` so the planner only sees integrations you can actually call.
-3. Implement `streamable_http` and/or CrewAI-compatible `ref`/`refs` blocks as supported by your runner (see tool README and existing YAML).
-4. Restart runs after changing env vars.
+1. Create `config/mcp_providers/<id>.yaml` with a unique `id`.
+2. Add `description`, `capabilities`, `good_for`, and `planner_hint` so planners and humans understand scope.
+3. Set `required_env` / `required_env_any` so only runnable integrations appear when credentials are present.
+4. Use **`streamable_http`** or **`stdio`** (not both in one file).
+5. Find related community servers in [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) and document them here if the integration is non-obvious.
 
 ## Related pages
 
 - [Dynamic-planning](Dynamic-planning) — when MCP sets appear in plans.
-- [Configuration](Configuration) — env vars for HA and search.
+- [Configuration](Configuration) — env vars summary.
 - [Third-party-projects](Third-party-projects) — upstream products and licenses.
-- [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — broader MCP server catalog (community-maintained).
+- [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — full community index.

@@ -13,22 +13,28 @@ This page summarizes **upstream products and libraries** used or integrated by t
 
 | Project / spec | Use in this repo |
 |----------------|------------------|
-| [Model Context Protocol](https://modelcontextprotocol.io/) | MCP tool attachments; `streamable_http` and ref-style configs. |
-| [Home Assistant](https://www.home-assistant.io/) | MCP server integration (`home_assistant` catalog entry). |
-| [Brave Search](https://brave.com/search/api/) | Optional search MCP (`search_brave`). |
-| [Tavily](https://tavily.com/) | Optional search MCP (`search_tavily`). |
+| [Model Context Protocol](https://modelcontextprotocol.io/) | MCP tool attachments; catalog supports `streamable_http` and `stdio` (plus legacy `ref` / `refs`). |
+| [Home Assistant](https://www.home-assistant.io/) | Official MCP integration (`home_assistant`). |
+| [Brave Search](https://brave.com/search/api/) | Optional search MCP (`search_brave`; bring your HTTP endpoint). |
+| [Tavily](https://tavily.com/) | Optional hosted search MCP (`search_tavily`). |
+| [Exa](https://exa.ai/) | Optional search + code-context MCP (`search_exa`; `exa-mcp-server` / API key). |
+| [Anthropic MCP servers (reference)](https://github.com/modelcontextprotocol/servers) | Patterns for `fetch_url` (PyPI `mcp-server-fetch`), `memory_knowledge_graph`, `filesystem_local` (npm scope `@modelcontextprotocol`). |
 
 ## MCP server discovery (community catalog)
 
 The **[awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers)** repository is a large, category-organized index of MCP server implementations (search, automation, databases, and more). It is useful for **discovering** servers to add to your own `AGENTIC_EXTRA_MCP_PROVIDERS_PATH` or new YAML under `config/mcp_providers/`.
 
-Shipped catalog entries in **this** repo and **example** related projects from that list:
+Shipped catalog entries and **example** related projects from that list:
 
 | Our YAML `id` | Primary vendor / docs | Example related repos on awesome-mcp-servers |
 |---------------|----------------------|-----------------------------------------------|
 | `home_assistant` | [HA MCP integration](https://www.home-assistant.io/integrations/mcp_server/) | [allenporter/mcp-server-home-assistant](https://github.com/allenporter/mcp-server-home-assistant), [tevonsb/homeassistant-mcp](https://github.com/tevonsb/homeassistant-mcp) |
 | `search_brave` | [Brave Search API](https://brave.com/search/api/) | [brave/brave-search-mcp-server](https://github.com/brave/brave-search-mcp-server), [mikechao/brave-search-mcp](https://github.com/mikechao/brave-search-mcp) |
 | `search_tavily` | [Tavily MCP](https://docs.tavily.com/guides/mcp) | [tavily-ai/tavily-mcp](https://github.com/tavily-ai/tavily-mcp), [Tomatio13/mcp-server-tavily](https://github.com/Tomatio13/mcp-server-tavily), [kshern/mcp-tavily](https://github.com/kshern/mcp-tavily) |
+| `search_exa` | [Exa MCP](https://docs.exa.ai/reference/exa-mcp) | [exa-labs/exa-mcp-server](https://github.com/exa-labs/exa-mcp-server) |
+| `fetch_url` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (fetch) | [modelcontextprotocol/server-fetch](https://github.com/modelcontextprotocol/servers) |
+| `memory_knowledge_graph` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (memory) | [modelcontextprotocol/server-memory](https://github.com/modelcontextprotocol/servers) |
+| `filesystem_local` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (filesystem) | [modelcontextprotocol/server-filesystem](https://github.com/modelcontextprotocol/servers) |
 
 Details and caveats (official HA endpoint vs community servers, env vars): **[MCP-providers](MCP-providers)**.
 
