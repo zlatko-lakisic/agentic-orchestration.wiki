@@ -2,6 +2,8 @@
 
 This page describes how **Agentic Orchestration** is deployed in production-style setups. For day-to-day local development, start with the root **`README.md`** and package READMEs (`agentic-orchestration-tool/`, `agentic-orchestration-web/`).
 
+![Deployment scalability and observability](assets/6.png)
+
 ## Deployment modes
 
 | Mode | Notes |

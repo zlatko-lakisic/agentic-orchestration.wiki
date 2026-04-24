@@ -2,6 +2,8 @@
 
 The tool loads MCP **templates** from `agentic-orchestration-tool/config/mcp_providers/` (one `*.yaml` per integration unless using a legacy bundle file). Merge additional directories via `AGENTIC_EXTRA_MCP_PROVIDERS_PATH` (`;` on Windows, `:` on Unix).
 
+![MCP integration model](assets/3.png)
+
 ## Design
 
 Each file is a **single** mapping (not a list) with at least:

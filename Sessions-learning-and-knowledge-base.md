@@ -1,5 +1,7 @@
 # Sessions, learning, knowledge base, answer cache
 
+![Memory and state management structure](assets/5.png)
+
 ## Orchestrator sessions
 
 **Path:** `__orchestrator_sessions__/<slug>.json` (gitignored).

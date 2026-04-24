@@ -2,6 +2,8 @@
 
 ## High-level flow
 
+![Core architecture diagram](assets/2.png)
+
 1. **Planner** (dynamic modes) — Reads the user goal, session history, optional KB snippets, and learning summary; outputs a JSON plan: ordered steps with `agent_provider_id` and optional MCP ids.
 2. **Catalog resolution** — Agent templates load from `config/agent_providers/` (or extra paths). MCP templates load from `config/mcp_providers/` plus `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Entries without required credentials are filtered out before planning.
 3. **Runner** — Builds CrewAI `Agent` / `Task` / `Crew` instances, attaches MCP tool configs per task, runs sequential (or hierarchical) process.

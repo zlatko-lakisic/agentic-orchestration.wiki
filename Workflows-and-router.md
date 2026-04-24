@@ -1,5 +1,7 @@
 # Workflows and router
 
+![Multi-agent collaboration flow](assets/4.png)
+
 ## Static workflows
 
 Default path: **`agentic-orchestration-tool/config/workflows/workflow.yaml`**.
