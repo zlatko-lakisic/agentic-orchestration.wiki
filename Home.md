@@ -32,6 +32,16 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 - Web UI improved markdown rendering pipeline and exposes process health metadata (`/api/ping`).
 - `--example healthcare|logistics` overlay flow is now documented in CLI references.
 
+## Example vertical visuals
+
+Healthcare vertical:
+
+![Healthcare vertical banner](https://raw.githubusercontent.com/zlatko-lakisic/agentic-orchestration/main/examples/verticals/healthcare/banner.png)
+
+Logistics vertical:
+
+![Logistics vertical banner](https://raw.githubusercontent.com/zlatko-lakisic/agentic-orchestration/main/examples/verticals/logistics/banner.png)
+
 ## Source of truth in Git
 
 The canonical codebase paths are:
