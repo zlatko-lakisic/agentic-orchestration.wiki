@@ -16,6 +16,7 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 | `--interactive` (`-i`) | Interactive loop on a **fixed** `--config` workflow. |
 | `--dynamic` | Plan + run ephemeral multi-step workflow from `TASK`. |
 | `--dynamic-iterative` | Stepwise dynamic runs with replanning. |
+| `--example healthcare|logistics` | Apply built-in vertical overlay (context + extra catalogs) without manual `.env` path wiring. |
 
 ## Workflow / router
 
@@ -42,6 +43,8 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 |------|---------|--------|
 | `--agent-providers-catalog` (`--providers-catalog`) | `config/agent_providers` | Agent YAML dir or bundle. |
 | `--mcp-providers-catalog` | `config/mcp_providers` | MCP YAML dir or bundle. |
+| `--dynamic-agent-provider-ids` | _empty_ | Restrict planner choices to comma-separated provider IDs. |
+| `--dynamic-attachments` | _none_ | Attachment manifest for file-aware dynamic planning/execution. |
 
 ## Iterative dynamic
 

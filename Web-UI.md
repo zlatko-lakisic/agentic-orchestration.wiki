@@ -11,6 +11,12 @@ Browser **chat** front-end using **WebSockets**. Each user message spawns the Py
 
 Defaults in the UI favor **iterative** + **auto** where configured.
 
+Recent behavior updates:
+
+- Markdown answers render client-side with sanitized HTML (using bundled browser ESM vendor assets).
+- File uploads are supported in chat; server writes files to `<tool>/_web_uploads/<uuid>/` and passes `--dynamic-attachments` to `main.py`.
+- Upload safety limits are enforced server-side (per-file, total bytes, max file count).
+
 ## Setup
 
 ```bash
@@ -25,6 +31,11 @@ npm start
 
 - Default: `http://127.0.0.1:3847/`
 - LAN: set `AGENTIC_WEB_HOST=0.0.0.0` in **`agentic-orchestration-web/.env`**
+
+Health endpoints and metadata:
+
+- `GET /api/ping` returns instance/pid metadata (useful to verify restarts and active process).
+- `GET /api/agent-providers` returns provider catalog metadata used by the UI selector.
 
 ## Scripts
 

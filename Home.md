@@ -24,6 +24,14 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Dependencies, upstream projects, licenses | [[Third-party-projects]] |
 | How to publish these files to **GitLab Wiki** | [[GitLab-Wiki-publish]] |
 
+## Recent project updates reflected here
+
+- Dynamic runs now support file attachments via manifest (`--dynamic-attachments`), including web upload flow.
+- Dynamic planner can be constrained to selected provider IDs (`--dynamic-agent-provider-ids`).
+- Iterative mode supports optional per-round stdout streaming (`AGENTIC_DYNAMIC_ITER_STREAM_STEPS`).
+- Web UI improved markdown rendering pipeline and exposes process health metadata (`/api/ping`).
+- `--example healthcare|logistics` overlay flow is now documented in CLI references.
+
 ## Source of truth in Git
 
 The canonical codebase paths are:
