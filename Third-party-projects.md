@@ -36,7 +36,7 @@ Shipped catalog entries and **example** related projects from that list:
 | `memory_knowledge_graph` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (memory) | [modelcontextprotocol/server-memory](https://github.com/modelcontextprotocol/servers) |
 | `filesystem_local` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (filesystem) | [modelcontextprotocol/server-filesystem](https://github.com/modelcontextprotocol/servers) |
 
-Details and caveats (official HA endpoint vs community servers, env vars): **[MCP-providers](MCP-providers)**.
+Details and caveats (official HA endpoint vs community servers, env vars): **[[MCP-providers]]**.
 
 ## Model providers (configuration targets)
 
@@ -66,6 +66,6 @@ Apache-2.0 — see `LICENSE` and `NOTICE` in the project root.
 
 ## Related wiki pages
 
-- [Architecture](Architecture)
-- [MCP-providers](MCP-providers)
-- [Agent-provider-catalog](Agent-provider-catalog)
+- [[Architecture]]
+- [[MCP-providers]]
+- [[Agent-provider-catalog]]

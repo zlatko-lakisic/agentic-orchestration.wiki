@@ -17,9 +17,10 @@ You can leave `wiki/` in the **main** repository as documentation and link it fr
 
 ## Naming and links
 
-- Internal wiki links in Markdown: `[Architecture](Architecture)` — GitLab resolves slugs from page titles.
+- **Internal wiki links (GLFM):** use double-bracket wiki links, e.g. `[[Architecture]]`, where the name matches the wiki page file **without** `.md` (same slug GitLab uses in `/-/wikis/<slug>`). This is the format GitLab’s wiki UI expects for **sidebar tiles, nested pages, and cross-links**; older plain Markdown `[Architecture](Architecture)` can render as broken or non-navigating links after URL/slug handling changes.
+- **Custom link text:** `[[Architecture|Architecture overview]]` shows different label text while pointing at the same page.
 - If a page does not link, use the **Wiki** sidebar to create pages matching the filenames in this folder.
 
 ## Updating
 
-When you add agent YAMLs or MCP entries, update **[Agent-provider-catalog](Agent-provider-catalog)** and **[MCP-providers](MCP-providers)** (or regenerate lists from `config/`). When dependencies change, update **[Third-party-projects](Third-party-projects)** and root `THIRD_PARTY_NOTICES.md`.
+When you add agent YAMLs or MCP entries, update **[[Agent-provider-catalog]]** and **[[MCP-providers]]** (or regenerate lists from `config/`). When dependencies change, update **[[Third-party-projects]]** and root `THIRD_PARTY_NOTICES.md`.

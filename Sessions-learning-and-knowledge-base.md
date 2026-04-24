@@ -43,6 +43,6 @@ For custom providers, hooks run in order: `validate_config` → `initialize` →
 
 ## Related
 
-- [Dynamic-planning](Dynamic-planning)
-- [Configuration](Configuration)
-- [Web-UI](Web-UI) — ratings and chat flows
+- [[Dynamic-planning]]
+- [[Configuration]]
+- [[Web-UI]] — ratings and chat flows

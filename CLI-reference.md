@@ -62,6 +62,6 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 
 ## Related
 
-- [Workflows-and-router](Workflows-and-router)
-- [Dynamic-planning](Dynamic-planning)
-- [Configuration](Configuration)
+- [[Workflows-and-router]]
+- [[Dynamic-planning]]
+- [[Configuration]]

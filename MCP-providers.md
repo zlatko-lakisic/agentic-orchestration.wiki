@@ -96,7 +96,7 @@ Related listings are **alternatives or complements** for the same *kind* of capa
 
 ## Related pages
 
-- [Dynamic-planning](Dynamic-planning) — when MCP sets appear in plans.
-- [Configuration](Configuration) — env vars summary.
-- [Third-party-projects](Third-party-projects) — upstream products and licenses.
+- [[Dynamic-planning]] — when MCP sets appear in plans.
+- [[Configuration]] — env vars summary.
+- [[Third-party-projects]] — upstream products and licenses.
 - [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — full community index.

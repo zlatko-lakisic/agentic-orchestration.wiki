@@ -27,13 +27,13 @@ The planner uses **LiteLLM** when enabled so you can point **`AGENTIC_PLANNER_MO
 
 ## MCP in plans
 
-The planner can attach MCP provider **ids** per step when the MCP catalog (see [MCP-providers](MCP-providers)) exposes `planner_hint` and credentials are present. Per-task MCP sets are resolved at runtime.
+The planner can attach MCP provider **ids** per step when the MCP catalog (see [[MCP-providers]]) exposes `planner_hint` and credentials are present. Per-task MCP sets are resolved at runtime.
 
 ## Sessions
 
 Use **`--orchestrator-session NAME`** (or env `AGENTIC_ORCHESTRATOR_SESSION`) so planner history and crew excerpts persist under `__orchestrator_sessions__/`. **`--orchestrator-session-reset`** clears the session file for that run.
 
-See [Sessions-learning-and-knowledge-base](Sessions-learning-and-knowledge-base).
+See [[Sessions-learning-and-knowledge-base]].
 
 ## Catalogs
 
@@ -42,10 +42,10 @@ See [Sessions-learning-and-knowledge-base](Sessions-learning-and-knowledge-base)
 
 ## Learning and KB
 
-When enabled, post-run **eval** and **learning stats** feed the next planner; **KB** snippets may be injected for similar goals. See [Sessions-learning-and-knowledge-base](Sessions-learning-and-knowledge-base).
+When enabled, post-run **eval** and **learning stats** feed the next planner; **KB** snippets may be injected for similar goals. See [[Sessions-learning-and-knowledge-base]].
 
 ## Related
 
-- [CLI-reference](CLI-reference)
-- [Configuration](Configuration)
-- [Agent-provider-catalog](Agent-provider-catalog)
+- [[CLI-reference]]
+- [[Configuration]]
+- [[Agent-provider-catalog]]

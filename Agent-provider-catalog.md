@@ -188,7 +188,7 @@ When you add or remove YAML files under `config/agent_providers/`, update the li
 
 ## See also
 
-- [Architecture](Architecture)
-- [Dynamic-planning](Dynamic-planning)
-- [Configuration](Configuration) — VRAM and provider filters
+- [[Architecture]]
+- [[Dynamic-planning]]
+- [[Configuration]] — VRAM and provider filters
 - Tool README: `agentic-orchestration-tool/README.md` — lifecycle hooks, `provider_class`

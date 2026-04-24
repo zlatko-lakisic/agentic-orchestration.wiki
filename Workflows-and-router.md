@@ -59,5 +59,5 @@ Flags: `--config-dir`, `--router-model`, `--router-host`.
 
 ## Related
 
-- [CLI-reference](CLI-reference) — `--batch`, `-i` / `--interactive`
-- [Dynamic-planning](Dynamic-planning) — alternative: no fixed YAML; planner builds ephemeral workflow
+- [[CLI-reference]] — `--batch`, `-i` / `--interactive`
+- [[Dynamic-planning]] — alternative: no fixed YAML; planner builds ephemeral workflow

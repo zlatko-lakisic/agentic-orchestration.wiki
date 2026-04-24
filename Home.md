@@ -11,17 +11,18 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 | Topic | Page |
 |--------|------|
-| Repository layout, components, data directories | [Architecture](Architecture) |
-| Full list of shipped **agent provider** YAML templates | [Agent-provider-catalog](Agent-provider-catalog) |
-| Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [MCP-providers](MCP-providers) |
-| Static workflows, router mode, `meta` blocks | [Workflows-and-router](Workflows-and-router) |
-| `--dynamic`, `--dynamic-iterative`, planner, controller | [Dynamic-planning](Dynamic-planning) |
-| Sessions, learning loop, KB, answer cache | [Sessions-learning-and-knowledge-base](Sessions-learning-and-knowledge-base) |
-| Environment variables (authoritative: `.env.example`) | [Configuration](Configuration) |
-| WebSocket UI, `AGENTIC_*` web env, scripts | [Web-UI](Web-UI) |
-| CLI flags and modes | [CLI-reference](CLI-reference) |
-| Dependencies, upstream projects, licenses | [Third-party-projects](Third-party-projects) |
-| How to publish these files to **GitLab Wiki** | [GitLab-Wiki-publish](GitLab-Wiki-publish) |
+| Repository layout, components, data directories | [[Architecture]] |
+| Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
+| Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
+| Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
+| Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
+| `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
+| Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |
+| Environment variables (authoritative: `.env.example`) | [[Configuration]] |
+| WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |
+| CLI flags and modes | [[CLI-reference]] |
+| Dependencies, upstream projects, licenses | [[Third-party-projects]] |
+| How to publish these files to **GitLab Wiki** | [[GitLab-Wiki-publish]] |
 
 ## Source of truth in Git
 
@@ -40,4 +41,4 @@ When the wiki and repo diverge, prefer the **repository** for filenames, line-ac
 - Web: `agentic-orchestration-web/README.md`
 - Environment template: `agentic-orchestration-tool/.env.example`
 - Third-party list: `THIRD_PARTY_NOTICES.md`
-- Community MCP index: [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — see [MCP-providers](MCP-providers) for how our YAML maps to example entries there.
+- Community MCP index: [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — see [[MCP-providers]] for how our YAML maps to example entries there.
