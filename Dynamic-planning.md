@@ -15,6 +15,10 @@ Both require a **TASK** string on the CLI (or equivalent from the web UI).
 
 The planner uses **LiteLLM** when enabled so you can point **`AGENTIC_PLANNER_MODEL`** at OpenAI-, Anthropic-, Ollama-, HF-style ids (see `.env.example`). JSON repair / retry and rate-limit behavior are controlled via `AGENTIC_PLANNER_*` variables.
 
+## Domain-aware provider choice
+
+The planner system prompt instructs the model to read the user goal for **domain cues** (e.g. irrigation, lawn, soil moisture, weather/precipitation data, gardening, plant disease, agronomy). When cues are clear, it should **prefer** catalog entries whose `planner_hint` / `role` / `goal` match that domain over generic assistants—including when the output is structured JSON. If there are no topical signals, or no entry fits, selection behaves as before (best overall fit). This is LLM guidance, not a hard router; use **`--dynamic-agent-provider-ids`** (see Restricting planner provider choices below) for deterministic limits.
+
 ## Iterative options
 
 | Flag / env | Purpose |
