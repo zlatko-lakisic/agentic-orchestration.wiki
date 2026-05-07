@@ -17,7 +17,11 @@ The planner uses **LiteLLM** when enabled so you can point **`AGENTIC_PLANNER_MO
 
 ## Domain-aware provider choice
 
-The planner system prompt instructs the model to read the user goal for **domain cues** (e.g. irrigation, lawn, soil moisture, weather/precipitation data, gardening, plant disease, agronomy). When cues are clear, it should **prefer** catalog entries whose `planner_hint` / `role` / `goal` match that domain over generic assistants—including when the output is structured JSON. If there are no topical signals, or no entry fits, selection behaves as before (best overall fit). This is LLM guidance, not a hard router; use **`--dynamic-agent-provider-ids`** (see Restricting planner provider choices below) for deterministic limits.
+The planner system prompt instructs the model to read the user goal for **domain cues** (e.g. irrigation, lawn, soil moisture, weather/precipitation data, gardening, plant disease, agronomy). When cues are clear, the planner should prefer matching catalog entries. It is also instructed **not** to use generic research-only ids such as **`gpt_research`** for turf/irrigation/zone/precipitation-in-prompt tasks when **`hf_garden_*`** or similar specialists exist—though the planner remains an LLM and can still deviate unless you restrict ids—use **`--dynamic-agent-provider-ids`** under *Restricting planner provider choices*.
+
+## Strict JSON / machine-readable-only goals
+
+If the goal clearly asks for **only** a structured artefact (e.g. exactly one JSON object, no markdown, no prose—typical HA / automation payloads), orchestration skips **MCP auto-match** augmentation (so pasted forecast JSON doesn’t accidentally trigger web search), and **`--dynamic-iterative` omits final prose synthesis** so stdout stays the last crew’s structured output (e.g. `{"minutes":0}`) instead of an expanded narrative.
 
 ## Iterative options
 
