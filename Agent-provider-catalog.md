@@ -11,6 +11,7 @@ Shipped templates live in **`agentic-orchestration-tool/config/agent_providers/`
 | `model` | Model name / API model id. |
 | `role`, `goal`, `backstory` | CrewAI agent fields. |
 | `planner_hint` | Short hint for the planner when choosing providers. |
+| `general_purpose` | When `true`, treated as a broad default (e.g. research); orchestration may omit these from the planner catalog when specialist entries align much better with the user goal lexically (`AGENTIC_DOMAIN_PROVIDER_*` in `.env.example`). |
 | `min_vram_gb` | Optional GPU memory hint for filtering local-capable models. |
 | `verbose`, `allow_delegation` | CrewAI toggles. |
 | Ollama-only | `ollama_host`, `selfcontained` |

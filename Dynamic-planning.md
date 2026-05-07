@@ -17,7 +17,7 @@ The planner uses **LiteLLM** when enabled so you can point **`AGENTIC_PLANNER_MO
 
 ## Domain-aware provider choice
 
-The planner system prompt instructs the model to read the user goal for **domain cues** (e.g. irrigation, lawn, soil moisture, weather/precipitation data, gardening, plant disease, agronomy). When cues are clear, the planner should prefer matching catalog entries. It is also instructed **not** to use generic research-only ids such as **`gpt_research`** for turf/irrigation/zone/precipitation-in-prompt tasks when **`hf_garden_*`** or similar specialists exist—though the planner remains an LLM and can still deviate unless you restrict ids—use **`--dynamic-agent-provider-ids`** under *Restricting planner provider choices*.
+The planner is steered toward **specialist** YAMLs when they fit the topic. Additionally, **`general_purpose: true`** in an agent-provider YAML marks broad research defaults ( **`gpt_research`**, **`claude_research`** ). Before planning, orchestration computes a simple **lexical overlap** between your goal text and each provider’s combined `planner_hint`/`role`/`goal`/`id`. If specialists score strictly higher than general-purpose rows and specialists meet **`AGENTIC_DOMAIN_PROVIDER_MATCH_MIN`** (default 4), those general-purpose ids are **omitted from the planner catalog** so broad OpenAI-style research assistants cannot steal the assignment. Tune with **`AGENTIC_GENERAL_PURPOSE_AGENT_IDS`** (extra comma-separated ids) or disable with **`AGENTIC_DISABLE_DOMAIN_PROVIDER_SUPPRESSION`**. Override any time via **`--dynamic-agent-provider-ids`** (see *Restricting planner provider choices*).
 
 ## Strict JSON / machine-readable-only goals
 
