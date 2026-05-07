@@ -23,11 +23,11 @@ Extra directories: set `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (preferred) or `AGEN
 
 | Prefix | Count | Backends |
 |--------|------:|----------|
-| `ollama_` | 82 | Local Ollama |
+| `ollama_` | 84 | Local Ollama |
 | `hf_` | 50 | Hugging Face Inference / API |
 | `gpt_` | 3 | OpenAI-compatible (`type: openai`) |
 | `claude_` | 3 | Anthropic (`type: anthropic`) |
-| **Total** | **138** | |
+| **Total** | **140** | |
 
 ---
 
@@ -96,8 +96,10 @@ Extra directories: set `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (preferred) or `AGEN
 - `hf_yi_15_9b.yaml`
 - `hf_zephyr_7b.yaml`
 
-## Ollama (`ollama_*`) — 82 files
+## Ollama (`ollama_*`) — 84 files
 
+- `ollama_agribot.yaml`
+- `ollama_agrillama.yaml`
 - `ollama_codegemma.yaml`
 - `ollama_codellama.yaml`
 - `ollama_codeqwen.yaml`
