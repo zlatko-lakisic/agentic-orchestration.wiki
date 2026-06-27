@@ -31,6 +31,7 @@ See the companion plan for module layout (`orchestration/backends/`), `Execution
 |------|--------|
 | **Optional K8s execution** | Local in-process mode remains the default for dev; K8s is opt-in. |
 | **Preserve orchestration brain** | Planner, YAML catalogs, session/KB/learning, artifact pipeline stay central. |
+| **Shared YAML config** | Agent, MCP, and workflow YAML unchanged across backends — [[Dual-execution-framework#shared-configuration-yaml-unchanged]]. |
 | **Isolate agents per step** | Each planned step can run in its own pod with secrets, resources, and crash isolation. |
 | **Minimize CrewAI loss** | Prefer **mini-Crew per pod** (1 agent, 1 task) so MCP tool loops and provider code reuse stay intact. |
 | **Incremental delivery** | Each phase ships value; no big-bang rewrite. |
@@ -40,6 +41,7 @@ See the companion plan for module layout (`orchestration/backends/`), `Execution
 - Replacing the dynamic planner with a K8s-native workflow engine (Argo, Temporal, etc.).
 - In-run CrewAI delegation / hierarchical manager agents (not used today; defer unless needed).
 - Multi-tenant hardening beyond what Compose/K8s secrets already imply.
+- Forked or backend-specific agent/MCP/workflow YAML catalogs (runtime policy only; see [[Dual-execution-framework#shared-configuration-yaml-unchanged]]).
 
 ---
 
@@ -443,8 +445,9 @@ Written by coordinator, consumed by worker `--execute-step`.
 **Rules:**
 
 - `prior_output` is already merged into `task.description` by coordinator (same as today’s inject marker); worker may ignore duplicate.
-- `agent_provider` is the resolved catalog entry (post credential filter), not a live object.
+- `agent_provider` is the resolved catalog entry (post credential filter), not a live object — **same dict shape as today’s YAML-derived provider payloads**.
 - `mcp_providers[].resolved` matches output of `resolve_workflow_mcp_refs()`.
+- This JSON is **worker transport**, not a replacement for `config/agent_providers/` or `config/mcp_providers/` YAML.
 
 ---
 

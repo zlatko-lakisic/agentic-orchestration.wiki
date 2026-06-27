@@ -65,12 +65,82 @@ flowchart LR
 | **Clear seam** | Planning, catalogs, sessions, artifacts stay backend-agnostic |
 | **CrewAI stays the agent runtime** | Both backends use CrewAI inside the execution unit (whole crew in-process; mini-Crew per worker remotely) |
 | **Incremental** | First PR can be extract-only with zero behavior change |
+| **Shared YAML catalogs** | Agent, MCP, and workflow YAML formats unchanged — one config surface for all backends |
 
 ## Non-goals (initial phases)
 
 - Replacing CrewAI as the agent/tool loop inside workers
 - Abstracting `AgentProvider` away from CrewAI `Agent` (defer)
 - Third orchestration engines (Argo, Temporal) — interface should allow later, not build now
+- **New agent or MCP YAML schemas** for subprocess/K8s backends (see [Shared configuration](#shared-configuration-yaml-unchanged))
+- Parallel catalog directories per execution backend
+
+---
+
+## Shared configuration (YAML unchanged)
+
+**Principle:** All execution backends consume the **same** YAML catalogs and workflow shapes. The dual-framework refactor changes **how** steps run, not **how** agents and MCPs are defined.
+
+### What stays identical (no backend-specific forks)
+
+| Config | Location | Used by |
+|--------|----------|---------|
+| **Agent providers** | `config/agent_providers/*.yaml`, `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` | Planner, all backends |
+| **MCP providers** | `config/mcp_providers/*.yaml`, `AGENTIC_EXTRA_MCP_PROVIDERS_PATH` | Planner, all backends |
+| **Static workflows** | `config/workflows/*.yaml` | All backends |
+| **Dynamic plan output** | Ephemeral `WorkflowConfig` (same fields as workflow YAML) | All backends |
+| **Catalog loaders** | `catalog_loader.py`, `mcp_providers_catalog.py`, `config_loader.py` | Shared; not duplicated per backend |
+| **Provider factory** | `agent_provider_from_dict()` → `AgentProvider` | In-process and worker pods |
+
+Existing YAML fields (`id`, `type`, `role`, `goal`, `backstory`, `model`, `stdio` / `streamable_http` MCP blocks, `required_env`, `planner_hint`, etc.) remain authoritative. See [[Agent-provider-catalog]], [[MCP-providers]], [[Workflows-and-router]].
+
+### What is new (runtime only — not user-facing config)
+
+| Artifact | Purpose | Replaces YAML? |
+|----------|---------|----------------|
+| **`StepSpec`** | Resolved, per-step payload passed to a worker or in-process executor | **No** — derived at runtime from `WorkflowConfig` + catalog resolution |
+| **`StepResult`** | Per-step output written to run store | **No** |
+| **`WorkflowExecutionResult`** | Final outcome for sessions/artifacts | **No** |
+
+`StepSpec` embeds a **copy of the resolved agent provider dict** and **resolved MCP configs** (same structures `build_workflow()` uses today after `filter_entries_by_api_credentials` and `resolve_workflow_mcp_refs`). It is a transport format, not a second catalog format.
+
+### Data flow (one YAML path, many backends)
+
+```mermaid
+flowchart LR
+  YAML[YAML catalogs + workflows]
+  Load[config_loader / catalog_loader / mcp_providers_catalog]
+  WC[WorkflowConfig]
+  Mat[workflow_materializer]
+  SS[StepSpec JSON]
+  BE[Execution backend]
+
+  YAML --> Load --> WC
+  WC --> Mat --> SS
+  SS --> BE
+```
+
+Workers and coordinator **never** read alternate agent YAML layouts. Workers receive `StepSpec` (or rebuild from the same resolved dicts via shared Python loaders if spec points at catalog ids only — prefer **embedded resolved dict** in v1 to avoid drift).
+
+### Backend-specific behavior without YAML forks
+
+When a backend cannot support an MCP transport (e.g. stdio MCP on K8s without sidecar), handle via **runtime policy**, not new YAML:
+
+| Situation | Approach | YAML change? |
+|-----------|----------|--------------|
+| Stdio MCP unavailable in K8s | Filter catalog at plan time (`AGENTIC_EXECUTION_BACKEND=kubernetes`) or env gates already on MCP YAML | **No** |
+| Missing credentials | Existing `filter_entries_by_api_credentials` / `filter_mcp_entries_by_api_credentials` | **No** |
+| GPU / resource limits for K8s | Optional **scheduling** fields added later must be **optional** and ignored by in-process backend | Only if added; in-process ignores |
+
+If scheduling metadata is ever added to agent provider YAML (e.g. `min_vram_gb` already exists for hardware filtering), it must remain **optional** so CrewAI in-process and subprocess backends behave as today when unset.
+
+### Implementation guardrails
+
+- [ ] **G1** No `config/agent_providers_k8s/` or duplicate MCP catalog trees.
+- [ ] **G2** `workflow_materializer` calls existing loaders/resolvers — no parallel YAML parsers.
+- [ ] **G3** Worker `--execute-step` uses `agent_provider_from_dict()` on spec payload shaped like current catalog entries.
+- [ ] **G4** Regression tests: same workflow YAML file runs under `inprocess` and `subprocess` with identical provider/MCP resolution.
+- [ ] **G5** Wiki/catalog docs ([[Agent-provider-catalog]], [[MCP-providers]]) stay single source of truth; backends do not get separate catalog pages.
 
 ---
 
@@ -180,7 +250,9 @@ Shared with [[Kubernetes-execution-upgrade]] — canonical JSON schemas live the
 
 Backend-agnostic, serializable description of one planned step. Built by `workflow_materializer.build_step_specs(config)`.
 
-Fields align with K8s plan [step spec JSON schema](Kubernetes-execution-upgrade#step-spec-json-schema-draft-v01).
+**Not a new config format.** Fields are populated from existing `WorkflowConfig` + shared catalog resolution (same code path as `build_workflow()`). The `agent_provider` object in a step spec matches a resolved catalog entry dict; `mcp_providers[].resolved` matches `resolve_workflow_mcp_refs()` output.
+
+Fields align with K8s plan [step spec JSON schema](Kubernetes-execution-upgrade#step-spec-json-schema-draft-v01) for worker transport only.
 
 ### `StepResult`
 
@@ -315,7 +387,8 @@ Responsibilities:
 | `BuiltWorkflow.crew` | Yes | Internal to `CrewAIExecutionBackend` only |
 | Planner, catalogs, sessions | No | All backends |
 | `WorkflowConfig` | No | All backends |
-| `StepSpec` / `StepResult` | No | All backends |
+| `StepSpec` / `StepResult` | No | All backends — runtime transport, derived from YAML |
+| Agent/MCP/workflow **YAML files** | No | **Unchanged** — see [Shared configuration](#shared-configuration-yaml-unchanged) |
 
 ---
 
@@ -361,12 +434,13 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 
 **Parallel with:** K8s Phase 1 (run store).
 
-- [ ] **F2.1** Add `workflow_materializer.py` — `build_step_specs(config) -> list[StepSpec]`.
+- [ ] **F2.1** Add `workflow_materializer.py` — `build_step_specs(config) -> list[StepSpec]` using **existing** catalog loaders and MCP resolvers (no new YAML schema).
 - [ ] **F2.2** Port prior-output inject → `prepare_step_description()`.
 - [ ] **F2.3** Add `step_coordinator.py` — sequential loop, progress, lifecycle hooks.
 - [ ] **F2.4** Add `run_store.py` — filesystem implementation.
 - [ ] **F2.5** Optional: `CrewAIExecutionBackend` uses `StepCoordinator` with in-process mini-Crew per step (parity path for distributed backends). **Or** defer mini-Crew loop to F4 and keep whole-crew kickoff in F1 until then — record choice in [Decision log](#decision-log).
 - [ ] **F2.6** Unit tests: materializer, inject, coordinator loop.
+- [ ] **F2.7** Guardrail **G4**: same workflow YAML resolves identically for `inprocess` vs `subprocess` step specs.
 
 **Exit criteria:** Step specs produced from any `WorkflowConfig`; coordinator tested in isolation.
 
@@ -470,6 +544,7 @@ Track gaps when testing non-default backends.
 | 2025-06-26 | CrewAI remains agent runtime in all backends | Minimize MCP/provider rewrite |
 | 2025-06-26 | Default backend = `CrewAIExecutionBackend` / `inprocess` | No regression for dev and existing deploys |
 | 2025-06-26 | F0–F3 before K8s Phase 3 | K8s backend plugs into seam, not a fork of `main.py` |
+| 2025-06-26 | **YAML catalogs unchanged** — shared agent/MCP/workflow format for all backends | One config surface; `StepSpec` is runtime transport only |
 | | F2: whole-crew vs mini-Crew per step in in-process backend | _TBD — whole-crew until F4 reduces churn |
 
 ---
