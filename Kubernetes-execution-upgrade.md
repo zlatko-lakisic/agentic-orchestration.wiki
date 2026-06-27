@@ -141,11 +141,96 @@ Use this table when prioritizing work. Each row maps to phase tasks below.
 
 ---
 
+## Phase dependencies and parallelism
+
+Phases are **not fully independent**. Some stand alone and ship value without later work; others are integration milestones that require earlier contracts. Use this section when scheduling work across sessions or contributors.
+
+### Dependency graph
+
+```mermaid
+flowchart LR
+  P0[Phase 0 Design lock]
+  P1[Phase 1 Step spec + store]
+  P2[Phase 2 Worker entrypoint]
+  P3[Phase 3 K8s backend]
+  P4[Phase 4 MCP sidecars]
+  P5[Phase 5 Ops polish]
+
+  P0 --> P1
+  P0 --> P2
+  P1 --> P2
+  P1 --> P3
+  P2 --> P3
+  P3 --> P4
+  P3 --> P5
+  P4 -.-> P5
+```
+
+**Legend:** solid arrows = hard dependency; dotted = soft (Phase 5 benefits from Phase 4 but can start without it).
+
+### Independence summary
+
+| Phase | Standalone? | Depends on | Ships value without later phases? |
+|-------|-------------|------------|-----------------------------------|
+| **0 — Design lock** | ✅ Yes | Nothing | ✅ Yes — unblocks all other work |
+| **1 — Step spec + store** | ⚠️ Mostly | **0** (schemas agreed) | ✅ Yes — cleaner in-process execution, same UX |
+| **2 — Worker entrypoint** | ⚠️ Mostly | **0**; **1** strongly recommended | ✅ Yes — subprocess/container worker, no K8s |
+| **3 — K8s backend** | ❌ No | **1 + 2** | ❌ No — needs spec, store, and worker |
+| **4 — MCP sidecars** | ⚠️ Partially | **3** for end-to-end validation | ⚠️ Partial — manifests/docs yes; E2E proof needs K8s |
+| **5 — Ops polish** | ⚠️ Partially | **3** for most items | ⚠️ Partial — image pinning/runbook can start early |
+
+### What can run in parallel
+
+After **Phase 0** is locked:
+
+| Track A | Track B | Notes |
+|---------|---------|-------|
+| **Phase 1** (coordinator + run store, in-process) | **Phase 2** (worker CLI + Dockerfile) | Parallel **if** step spec JSON is frozen in Phase 0. Prefer **1 as lead** — it defines how specs are built; 2 consumes them. |
+| Phase 4 **design/docs** (sidecar manifests, MCP matrix) | Phase 1 or 2 | Draft sidecars before K8s exists; cannot prove until Phase 3. |
+| Phase 5 **CrewAI pin / worker image policy** | Phase 2 | Image tagging and upgrade runbook do not require a cluster. |
+
+**Phase 3** should start only when **1 and 2** are done enough for a local subprocess demo: coordinator spawns worker, shared store, one step completes.
+
+Phases **4 and 5** are enhancements, not prerequisites for a minimal K8s demo (HTTP MCPs only).
+
+### Independent workstreams (tracks)
+
+Treat these as separate milestones you can stop after:
+
+| Track | Phases | Outcome | Skip |
+|-------|--------|---------|------|
+| **Refactor only** | 0, 1 | `ExecutionBackend`, step specs, in-process loop — no containers, no K8s | 2–5 |
+| **Worker isolation** | 0, 1, 2 | `--execute-step`, worker image, `SubprocessExecutionBackend` on bare metal/Compose | 3–5 |
+| **Kubernetes (HTTP MCPs)** | 0, 1, 2, 3 | Full K8s sequential runs with streamable HTTP MCPs | 4 (initially), 5 |
+| **K8s MCP parity** | 0–4 | Stdio MCPs via sidecars; planner catalog policy | 5 until needed |
+| **Production hardening** | 5 (after 3) | Warm pool, centralized logging, load tests | — |
+
+### Minimal paths by goal
+
+| Goal | Phases required | Can skip |
+|------|-----------------|----------|
+| Better code structure only | 0, 1 | 2–5 |
+| Containerized agents, no K8s | 0, 1, 2 | 3–5 |
+| K8s with HTTP MCPs only | 0, 1, 2, 3 | 4 (initially), 5 |
+| Full K8s parity with local MCPs | 0–4 | 5 until needed |
+
+### Practical rules
+
+1. **Phase 0 is the only true prerequisite for everything** — without frozen step/result schemas, Phases 1 and 2 will diverge.
+2. **Phases 1 and 2 are loosely coupled** — parallelizable after 0, but Phase 1 should own spec generation; Phase 2 only consumes specs.
+3. **Phase 3 is not independent** — it glues Phase 1 (coordinator + store) and Phase 2 (worker) onto a cluster.
+4. **Phases 4 and 5 are optional depth** — not required for a first K8s demo.
+5. **Each track can ship on its own** — stopping after Phase 1 or Phase 1+2 is valid; you do not need K8s to get value from this roadmap.
+
+---
+
 ## Phased roadmap
 
-Track progress by checking boxes as work completes.
+Track progress by checking boxes as work completes. See [Phase dependencies and parallelism](#phase-dependencies-and-parallelism) before scheduling work out of order.
 
 ### Phase 0 — Design lock (no K8s required)
+
+**Standalone:** ✅ Yes — gate for all other phases.
 
 **Objective:** Agree on contracts so phases 1–3 can proceed in parallel later.
 
@@ -161,6 +246,12 @@ Track progress by checking boxes as work completes.
 ---
 
 ### Phase 1 — Step spec + run store (local only)
+
+**Standalone:** ✅ Yes — delivers refactored in-process execution without containers or K8s.
+
+**Depends on:** Phase 0.
+
+**Parallel with:** Phase 2 (after Phase 0; Phase 1 should lead spec generation).
 
 **Objective:** Extract sequential orchestration from `crew.kickoff()` into a coordinator loop that still runs in-process but uses the same step contract workers will use later.
 
@@ -187,6 +278,12 @@ Track progress by checking boxes as work completes.
 
 ### Phase 2 — Worker entrypoint (mini-Crew per pod)
 
+**Standalone:** ✅ Yes — isolated worker via subprocess/container; no K8s required.
+
+**Depends on:** Phase 0 (required); Phase 1 (strongly recommended — spec builder + run store).
+
+**Parallel with:** Phase 1 (after Phase 0).
+
 **Objective:** Worker image can execute one step from a spec file and write results.
 
 **Code touchpoints:**
@@ -208,6 +305,12 @@ Track progress by checking boxes as work completes.
 ---
 
 ### Phase 3 — Kubernetes coordinator backend
+
+**Standalone:** ❌ No — integration milestone only.
+
+**Depends on:** Phase 1 + Phase 2 (subprocess demo must work first).
+
+**Blocks:** Phase 4 E2E validation; most of Phase 5.
 
 **Objective:** Coordinator creates Jobs per step, waits for completion, handles retries.
 
@@ -235,6 +338,12 @@ Track progress by checking boxes as work completes.
 
 ### Phase 4 — MCP sidecars and catalog policy
 
+**Standalone:** ⚠️ Partial — manifests and catalog flags can land early; E2E proof needs Phase 3.
+
+**Depends on:** Phase 3 for validation.
+
+**Parallel with:** Phase 5 (after Phase 3).
+
 **Objective:** Stdio MCPs work in K8s or are cleanly excluded from planner catalog.
 
 **Tasks:**
@@ -250,6 +359,12 @@ Track progress by checking boxes as work completes.
 ---
 
 ### Phase 5 — Operational polish (optional)
+
+**Standalone:** ⚠️ Partial — image pinning and runbook (5.3) can start during Phase 2; warm pool and load tests need Phase 3.
+
+**Depends on:** Phase 3 for most items; benefits from Phase 4.
+
+**Parallel with:** Phase 4 (after Phase 3).
 
 **Objective:** Production readiness for longer-running collaboration.
 
@@ -432,6 +547,7 @@ Record decisions here as the project proceeds.
 |------|----------|-----------|
 | 2025-06-26 | Adopt mini-Crew per pod (Option A) | Preserves MCP loop and provider code; matches current sequential usage |
 | 2025-06-26 | Coordinator owns step loop, not whole-crew kickoff | Aligns with existing planner-as-brain architecture |
+| 2025-06-26 | Phases 1 ‖ 2 parallel after Phase 0; Phase 3 requires both | Maximizes independent delivery; avoids K8s before local subprocess works |
 | | Run store v1: _TBD_ | |
 | | K8s Job vs Pod-only vs Argo Workflow: _TBD_ | Job recommended for built-in retry/TTL |
 
@@ -449,12 +565,49 @@ Record decisions here as the project proceeds.
 
 ## Suggested work order (when pairing)
 
-1. Phase 0 review session — lock schemas.
-2. Phase 1 in a feature branch — no K8s cluster needed.
-3. Phase 2 Dockerfile + local subprocess worker.
-4. Phase 3 kind cluster + first end-to-end demo.
-5. Phase 4 MCP sidecar for one stdio server.
-6. Phase 5 as production hardening.
+### Linear default (one track at a time)
+
+1. Phase 0 — lock schemas and run-store choice.
+2. Phase 1 — coordinator + in-process backend (no cluster).
+3. Phase 2 — worker CLI + Dockerfile + subprocess demo.
+4. Phase 3 — kind/minikube end-to-end.
+5. Phase 4 — one stdio MCP sidecar.
+6. Phase 5 — production hardening.
+
+### Parallel schedule (two contributors or split focus)
+
+```mermaid
+gantt
+  title Parallel workstreams after Phase 0
+  dateFormat YYYY-MM-DD
+  section Gate
+  Phase 0 Design lock           :p0, 2025-07-01, 7d
+  section Track A
+  Phase 1 Step spec + store     :p1, after p0, 21d
+  Phase 3 K8s backend           :p3, after p1 p2, 21d
+  section Track B
+  Phase 2 Worker entrypoint     :p2, after p0, 21d
+  Phase 4 MCP sidecars prep     :p4prep, after p0, 14d
+  Phase 4 MCP sidecars E2E      :p4, after p3, 14d
+  section Either
+  Phase 5 Ops polish            :p5, after p3, 14d
+```
+
+| Week / focus | Owner A | Owner B |
+|--------------|---------|---------|
+| 1 | Phase 0 (pair) | Phase 0 (pair) |
+| 2–4 | Phase 1 | Phase 2 |
+| 3–4 | — | Phase 4 prep (manifests, catalog flags) |
+| 5–7 | Phase 3 (after 1+2 subprocess demo) | Phase 2 finish / worker image hardening |
+| 8+ | Phase 5 or iterative mode in K8s | Phase 4 E2E sidecars |
+
+### Valid stopping points
+
+You do not need to complete all phases:
+
+- **Stop after Phase 1** — architecture improvement only; zero deployment change.
+- **Stop after Phase 2** — containerized workers on Compose/VM; no K8s skill required.
+- **Stop after Phase 3** — K8s execution with HTTP MCPs; defer stdio MCPs and warm pool.
 
 ---
 
