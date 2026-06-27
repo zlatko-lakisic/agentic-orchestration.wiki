@@ -4,7 +4,24 @@ Living document for evolving **Agentic Orchestration** from in-process CrewAI `k
 
 **Status:** Draft / planning — no implementation yet.
 
-**Related:** [[Architecture]], [[Infrastructure]], [[Dynamic-planning]], [[MCP-providers]], [[Configuration]], [[Sessions-learning-and-knowledge-base]]
+**Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Implement framework Phases **F0–F3** before K8s Phase 3.
+
+**Related:** [[Architecture]], [[Infrastructure]], [[Dynamic-planning]], [[MCP-providers]], [[Configuration]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]]
+
+---
+
+## Relationship to the dual execution framework plan
+
+Two separate roadmaps; one system.
+
+| | [[Dual-execution-framework]] | This page (K8s upgrade) |
+|---|-------------------------------|-------------------------|
+| **Delivers** | `ExecutionBackend`, `StepCoordinator`, backend factory, CrewAI extract | Worker image, Jobs, PVCs, sidecars, kind tests |
+| **Required first** | F0–F3 before K8s backend works | K0–K2 before K8s Phase 3 |
+| **Value without cluster** | ✅ F1 alone improves structure; F4 = subprocess workers | ❌ until Phase 3 |
+| **Shared artifacts** | Python types | Step spec + result JSON schemas (canonical) |
+
+See the companion plan for module layout (`orchestration/backends/`), `ExecutionBackend` protocol, and framework Phases F0–F5.
 
 ---
 
@@ -232,35 +249,38 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Standalone:** ✅ Yes — gate for all other phases.
 
+**Companion plan:** Pair with [[Dual-execution-framework]] Phase **F0** (Python types must match schemas below).
+
 **Objective:** Agree on contracts so phases 1–3 can proceed in parallel later.
 
 - [ ] **0.1** Review and approve step spec JSON schema (below).
 - [ ] **0.2** Review worker `result.json` contract (below).
 - [ ] **0.3** Choose run store for v1: `PVC` | `S3/MinIO` | `Redis` (record decision in [Decision log](#decision-log)).
-- [ ] **0.4** Define `ExecutionBackend` protocol sketch (`InProcess` vs `Kubernetes`).
-- [ ] **0.5** Document env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|kubernetes` (default `inprocess`).
+- [ ] **0.4** Sign off `ExecutionBackend` protocol in [[Dual-execution-framework#executionbackend-protocol]] (not duplicated here).
+- [ ] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`).
 - [ ] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)).
 
-**Exit criteria:** Schema + contracts merged in wiki; no open blocking decisions for Phase 1.
+**Exit criteria:** Schema + contracts merged in wiki; F0 and K0 complete together; no open blocking decisions for Phase 1.
 
 ---
 
 ### Phase 1 — Step spec + run store (local only)
 
-**Standalone:** ✅ Yes — delivers refactored in-process execution without containers or K8s.
+**Standalone:** ✅ Yes — delivers run store and step contract for distributed backends.
 
 **Depends on:** Phase 0.
 
+**Companion plan:** Overlaps [[Dual-execution-framework]] Phases **F2** (materializer, `StepCoordinator`) and **F1** (CrewAI backend extract). Coordinate so run store and step specs are not implemented twice.
+
 **Parallel with:** Phase 2 (after Phase 0; Phase 1 should lead spec generation).
 
-**Objective:** Extract sequential orchestration from `crew.kickoff()` into a coordinator loop that still runs in-process but uses the same step contract workers will use later.
+**Objective:** Run store and step handoff contract ready for subprocess/K8s workers. In-process execution may still use whole-crew kickoff until framework F2/F4 lands.
 
 **Code touchpoints:**
 
-- `orchestration/runner.py` — factor step inject + ordering
-- `orchestration/config_loader.py` — `WorkflowConfig` → step specs
-- New: `orchestration/execution_backend.py` (protocol + in-process impl)
-- New: `orchestration/run_store.py` (abstract + filesystem impl for dev)
+- `orchestration/run_store.py` — abstract + filesystem impl (this plan)
+- `orchestration/workflow_materializer.py`, `step_coordinator.py` — framework plan F2
+- `orchestration/backends/crewai.py` — framework plan F1
 
 **Tasks:**
 
@@ -310,14 +330,16 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Depends on:** Phase 1 + Phase 2 (subprocess demo must work first).
 
+**Companion plan:** Requires [[Dual-execution-framework]] Phases **F0–F3** complete. Implements framework **F5** (`KubernetesExecutionBackend`).
+
 **Blocks:** Phase 4 E2E validation; most of Phase 5.
 
 **Objective:** Coordinator creates Jobs per step, waits for completion, handles retries.
 
 **Code touchpoints:**
 
-- New: `orchestration/k8s_execution_backend.py`
-- `main.py` / `run_built_workflow` — select backend from env
+- `orchestration/backends/kubernetes.py` — framework plan F5 (this plan adds K8s client + Job templates)
+- `main.py` — already wired via `execution_backend_from_env()` (framework F3)
 - `orchestration/orchestrator_session.py` — store pod names, exit codes, timing
 - `agentic-orchestration-web/server.mjs` — progress lines from coordinator (unchanged format)
 
@@ -470,24 +492,15 @@ Coordinator maps `recovery_hint` to existing Python (`execution_fallback`, `reco
 
 ---
 
-## ExecutionBackend interface (sketch)
+## ExecutionBackend (defined in companion plan)
 
-```python
-class ExecutionBackend(Protocol):
-    def execute_workflow(
-        self,
-        config: WorkflowConfig,
-        *,
-        run_id: str,
-        built: BuiltWorkflow | None = None,
-    ) -> WorkflowExecutionResult: ...
-```
+The protocol, factory, and three backend classes are specified in [[Dual-execution-framework]] — not duplicated here.
 
-| Implementation | When |
-|----------------|------|
-| `InProcessExecutionBackend` | Default; current behavior |
-| `KubernetesExecutionBackend` | `AGENTIC_EXECUTION_BACKEND=kubernetes` |
-| `SubprocessExecutionBackend` | Phase 2 local dev without K8s |
+| Backend | Env value | Defined in |
+|---------|-----------|------------|
+| `CrewAIExecutionBackend` | `inprocess` (default) | Framework F1 |
+| `SubprocessExecutionBackend` | `subprocess` | Framework F4 + K8s Phase 2 CLI |
+| `KubernetesExecutionBackend` | `kubernetes` | Framework F5 + K8s Phase 3 |
 
 ---
 
@@ -548,6 +561,7 @@ Record decisions here as the project proceeds.
 | 2025-06-26 | Adopt mini-Crew per pod (Option A) | Preserves MCP loop and provider code; matches current sequential usage |
 | 2025-06-26 | Coordinator owns step loop, not whole-crew kickoff | Aligns with existing planner-as-brain architecture |
 | 2025-06-26 | Phases 1 ‖ 2 parallel after Phase 0; Phase 3 requires both | Maximizes independent delivery; avoids K8s before local subprocess works |
+| 2025-06-26 | Split plans: [[Dual-execution-framework]] (code seam) + this page (K8s) | Framework F0–F3 before K8s Phase 3 |
 | | Run store v1: _TBD_ | |
 | | K8s Job vs Pod-only vs Argo Workflow: _TBD_ | Job recommended for built-in retry/TTL |
 
@@ -567,12 +581,19 @@ Record decisions here as the project proceeds.
 
 ### Linear default (one track at a time)
 
-1. Phase 0 — lock schemas and run-store choice.
-2. Phase 1 — coordinator + in-process backend (no cluster).
-3. Phase 2 — worker CLI + Dockerfile + subprocess demo.
-4. Phase 3 — kind/minikube end-to-end.
-5. Phase 4 — one stdio MCP sidecar.
-6. Phase 5 — production hardening.
+**Framework plan ([[Dual-execution-framework]]):**
+
+1. F0 + K0 — lock schemas (pair review).
+2. F1 — extract `CrewAIExecutionBackend` (zero behavior change).
+3. F2 + K1 — materializer, coordinator, run store.
+4. F3 — `main.py` backend wiring.
+
+**K8s plan (this page):**
+
+5. K2 / F4 — worker CLI + subprocess demo.
+6. K3 / F5 — kind/minikube end-to-end.
+7. K4 — one stdio MCP sidecar.
+8. K5 — production hardening.
 
 ### Parallel schedule (two contributors or split focus)
 

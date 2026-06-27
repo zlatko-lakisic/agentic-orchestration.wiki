@@ -53,4 +53,4 @@ Under `agentic-orchestration-tool/orchestration/`:
 - **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [[MCP-providers]] for shipped examples).
 - **Custom workflows:** add files under `config/workflows/`; optional `meta` for router inclusion.
 
-See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Kubernetes-execution-upgrade]] (planned distributed execution).
+See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (planned pluggable execution backends), [[Kubernetes-execution-upgrade]] (planned distributed execution).

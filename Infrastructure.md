@@ -38,7 +38,7 @@ When using containers, the repository defines a **`docker-compose.yml`** (or `co
 
 ## Kubernetes (planned)
 
-Distributed step execution (pod-per-step, coordinator + worker Jobs) is documented as a phased upgrade in [[Kubernetes-execution-upgrade]]. Current production-style paths remain bare metal/VM and Docker Compose until that roadmap is implemented.
+Distributed step execution (pod-per-step, coordinator + worker Jobs) is documented as a phased upgrade in [[Kubernetes-execution-upgrade]]. The pluggable execution backend refactor (CrewAI in-process default + subprocess/K8s backends) is in [[Dual-execution-framework]]. Current production-style paths remain bare metal/VM and Docker Compose until those roadmaps are implemented.
 
 ## Related
 
@@ -46,3 +46,4 @@ Distributed step execution (pod-per-step, coordinator + worker Jobs) is document
 - [[Configuration]] — environment variables
 - [[Web-UI]] — `AGENTIC_*` web server settings
 - [[Kubernetes-execution-upgrade]] — K8s execution roadmap
+- [[Dual-execution-framework]] — pluggable execution backends
