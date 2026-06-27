@@ -36,8 +36,13 @@ When using containers, the repository defines a **`docker-compose.yml`** (or `co
 - The web stack **executes local Python** with user-supplied chat text. Do not expose **`AGENTIC_WEB_HOST`** to untrusted networks without authentication and hardening (see [[Web-UI]]).
 - Restrict Ollama’s published port if only the orchestration container should call it.
 
+## Kubernetes (planned)
+
+Distributed step execution (pod-per-step, coordinator + worker Jobs) is documented as a phased upgrade in [[Kubernetes-execution-upgrade]]. Current production-style paths remain bare metal/VM and Docker Compose until that roadmap is implemented.
+
 ## Related
 
 - [[Architecture]] — packages, runtime directories
 - [[Configuration]] — environment variables
 - [[Web-UI]] — `AGENTIC_*` web server settings
+- [[Kubernetes-execution-upgrade]] — K8s execution roadmap
