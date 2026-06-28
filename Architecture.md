@@ -6,7 +6,7 @@
 
 1. **Planner** (dynamic modes) — Reads the user goal, session history, optional KB snippets, and learning summary; outputs a JSON plan: ordered steps with `agent_provider_id` and optional MCP ids.
 2. **Catalog resolution** — Agent templates load from `config/agent_providers/` (or extra paths). MCP templates load from `config/mcp_providers/` plus `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Entries without required credentials are filtered out before planning.
-3. **Runner** — Builds CrewAI `Agent` / `Task` / `Crew` instances, attaches MCP tool configs per task, runs sequential (or hierarchical) process.
+3. **Runner** — Selects execution backend (`AGENTIC_EXECUTION_BACKEND`, default in-process CrewAI). Builds CrewAI `Agent` / `Task` / `Crew` for in-process runs; distributed backends materialize `StepSpec` lists and coordinate per-step workers.
 4. **Post-run** — Optional artifact extraction, verification, session JSON updates, learning traces, KB append, web UI progress.
 
 ## Packages
@@ -29,7 +29,12 @@ agentic-orchestration-tool/config/
 
 Under `agentic-orchestration-tool/orchestration/`:
 
-- `runner.py` — Build workflow, crew lifecycle.
+- `backends/` — Pluggable execution (`crewai`, `subprocess`, `kubernetes` stub); factory reads `AGENTIC_EXECUTION_BACKEND`.
+- `workflow_materializer.py` — `WorkflowConfig` → `StepSpec` for distributed backends.
+- `step_coordinator.py` — Sequential step loop shared by subprocess/K8s backends.
+- `run_store.py` — Filesystem `{run_id}/{step_id}/result.json` handoff.
+- `execute_step.py` — Worker entrypoint for `--execute-step`.
+- `runner.py` — Build workflow, crew lifecycle (in-process path).
 - `dynamic_planner.py` — Planning, iterative rounds, controller, synthesis, eval hooks.
 - `mcp_providers_catalog.py` — Load/merge MCP YAML, env substitution, credential filtering, planner hints; resolves `streamable_http` and `stdio` blocks into CrewAI MCP configs.
 - `orchestrator_session.py` — Session JSON under `__orchestrator_sessions__/`.
@@ -53,4 +58,4 @@ Under `agentic-orchestration-tool/orchestration/`:
 - **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [[MCP-providers]] for shipped examples).
 - **Custom workflows:** add files under `config/workflows/`; optional `meta` for router inclusion.
 
-See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (planned pluggable execution backends), [[Kubernetes-execution-upgrade]] (planned distributed execution).
+See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).

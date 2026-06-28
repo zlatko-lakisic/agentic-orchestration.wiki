@@ -2,7 +2,7 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** Draft / planning — no implementation yet.
+**Status:** **Partial** — framework F0–F3 done; K1/K2 overlap implemented locally (run store, materializer, `--execute-step` worker). K3+ (cluster Jobs) not started.
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Implement framework Phases **F0–F3** before K8s Phase 3.
 
@@ -259,7 +259,7 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 - [ ] **0.2** Review worker `result.json` contract (below).
 - [ ] **0.3** Choose run store for v1: `PVC` | `S3/MinIO` | `Redis` (record decision in [Decision log](#decision-log)).
 - [ ] **0.4** Sign off `ExecutionBackend` protocol in [[Dual-execution-framework#executionbackend-protocol]] (not duplicated here).
-- [ ] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`).
+- [x] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`) — implemented in `orchestration/backends/factory.py`.
 - [ ] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)).
 
 **Exit criteria:** Schema + contracts merged in wiki; F0 and K0 complete together; no open blocking decisions for Phase 1.
@@ -286,13 +286,13 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Tasks:**
 
-- [ ] **1.1** Implement `StepSpec` / `StepResult` dataclasses aligned with schema below.
-- [ ] **1.2** Implement `build_step_specs(config: WorkflowConfig) -> list[StepSpec]`.
-- [ ] **1.3** Port prior-output injection to `prepare_step_description(step, prior_output)`.
-- [ ] **1.4** Implement filesystem run store: `{run_id}/{step_id}/result.json`.
-- [ ] **1.5** Implement `InProcessExecutionBackend`: loop steps, call existing `build_workflow` single-step or mini-crew path.
+- [x] **1.1** Implement `StepSpec` / `StepResult` dataclasses aligned with schema below (`orchestration/backends/base.py`).
+- [x] **1.2** Implement `build_step_specs(config: WorkflowConfig) -> list[StepSpec]` (`workflow_materializer.py`).
+- [x] **1.3** Port prior-output injection to `prepare_step_description(step, prior_output)` (`step_context.py`).
+- [x] **1.4** Implement filesystem run store: `{run_id}/{step_id}/result.json` (`run_store.py`).
+- [ ] **1.5** Implement `InProcessExecutionBackend`: loop steps, call existing `build_workflow` single-step or mini-crew path (deferred — in-process still uses whole-crew kickoff).
 - [ ] **1.6** Adapter for `output_artifacts.py` to consume `StepResult` / `result.json`.
-- [ ] **1.7** Unit tests: inject logic, store round-trip, multi-step handoff.
+- [x] **1.7** Unit tests: inject logic, store round-trip, materializer from default workflow YAML.
 
 **Exit criteria:** `--dynamic` run completes via `InProcessExecutionBackend` with identical stdout/artifacts to today (behind feature flag).
 
@@ -316,11 +316,11 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Tasks:**
 
-- [ ] **2.1** CLI: `--execute-step` loads JSON, builds one agent/task/crew, kickoff, writes `result.json`.
+- [x] **2.1** CLI: `--execute-step` loads JSON, builds one agent/task/crew, kickoff, writes `result.json` (`execute_step.py`).
 - [ ] **2.2** Worker writes stderr/stdout logs with `run_id` and `step_id` prefixes.
 - [ ] **2.3** Dockerfile: `orchestrator-worker` image (tool venv + config mounts).
-- [ ] **2.4** Local smoke test: coordinator calls worker via `subprocess` + shared temp dir (pre-K8s).
-- [ ] **2.5** Document required Secrets → env mapping (same names as `.env.example`).
+- [ ] **2.4** Local smoke test: coordinator calls worker via `subprocess` + shared temp dir (pre-K8s) — code in `subprocess_runner.py`; integration test pending.
+- [x] **2.5** Document required Secrets → env mapping (same names as `.env.example`).
 
 **Exit criteria:** One step runs in an isolated subprocess/container with MCP tools (HTTP MCP at minimum).
 

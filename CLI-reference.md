@@ -37,6 +37,12 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 | `--no-verify` | Skip post-save npm verify (`AGENTIC_VERIFY` also applies). |
 | `--quiet` | Less console noise; with `--dynamic`, skip plan/step progress on stderr. |
 
+## Worker (distributed backends)
+
+| Flag | Meaning |
+|------|---------|
+| `--execute-step SPEC.JSON` | Worker mode: run one step from a `StepSpec` JSON file and exit. Used by subprocess/K8s backends; not for normal CLI runs. |
+
 ## Dynamic catalog paths
 
 | Flag | Default | Meaning |

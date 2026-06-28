@@ -137,9 +137,9 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 
 ### Framework F2 — Step spec + coordinator
 
-- [ ] **T-F2** `build_step_specs()` from fixture `WorkflowConfig`
-- [ ] **T-F2** `prepare_step_description()` inject / cap chars
-- [ ] **T-F2** Run store round-trip
+- [x] **T-F2** `build_step_specs()` from fixture `WorkflowConfig`
+- [x] **T-F2** `prepare_step_description()` inject / cap chars
+- [x] **T-F2** Run store round-trip
 - [ ] **T-F2.7 / G4** Same workflow YAML → identical step specs for `inprocess` vs `subprocess` resolution (no LLM)
 
 ### Framework F4 — Subprocess backend
