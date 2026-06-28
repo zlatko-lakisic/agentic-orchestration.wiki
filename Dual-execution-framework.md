@@ -452,7 +452,7 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 - [x] **F1.1** Move `run_built_workflow()` kickoff logic → `orchestration/backends/crewai.py`.
 - [x] **F1.2** `CrewAIExecutionBackend.execute_built()` calls existing `build_workflow()` + kickoff path unchanged.
 - [x] **F1.3** `main.py` calls backend via factory; behavior identical.
-- [ ] **F1.4** Regression: static workflows + `--dynamic` pass with `AGENTIC_EXECUTION_BACKEND=inprocess` (manual / CI with crewai).
+- [x] **F1.4** Regression: static workflows + `--dynamic` pass with `AGENTIC_EXECUTION_BACKEND=inprocess` (mocked tests in default CI + live LLM workflow opt-in).
 
 **Exit criteria:** Zero user-visible change; all execution goes through `ExecutionBackend`. ✅ (default path)
 

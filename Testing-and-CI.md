@@ -132,8 +132,8 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 
 ### Framework F1 — CrewAI backend extract
 
-- [ ] **T-F1** `run_built_workflow` / backend factory smoke with mocked kickoff
-- [ ] **T-F1** Regression: `AGENTIC_EXECUTION_BACKEND=inprocess` golden path (mocked LLM)
+- [x] **T-F1** `run_built_workflow` / backend factory smoke with mocked kickoff
+- [x] **T-F1** Regression: `AGENTIC_EXECUTION_BACKEND=inprocess` golden path (mocked LLM; `tests/test_backend_inprocess_regression.py`)
 
 ### Framework F2 — Step spec + coordinator
 
