@@ -337,12 +337,12 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 **Tasks:**
 
 - [x] **2.1** CLI: `--execute-step` loads JSON, builds one agent/task/crew, kickoff, writes `result.json` (`execute_step.py`).
-- [ ] **2.2** Worker writes stderr/stdout logs with `run_id` and `step_id` prefixes.
-- [ ] **2.3** Dockerfile: `orchestrator-worker` image (tool venv + config mounts) — **required before K3 Job pods**.
+- [x] **2.2** Worker writes stderr/stdout logs with `run_id` and `step_id` prefixes (`orchestration/worker_logging.py`).
+- [x] **2.3** Dockerfile: `orchestrator-worker` image (`docker/Dockerfile.worker`, `docker/README.worker.md`).
 - [x] **2.4** Local smoke test: coordinator calls worker via subprocess + shared temp dir — `subprocess_runner.py` + `tests/test_backend_subprocess.py` (framework F4.3).
-- [x] **2.5** Document required Secrets → env mapping (same names as `.env.example`).
+- [x] **2.5** Document required Secrets → env mapping (`.env.example`, `docker/README.worker.md`).
 
-**Exit criteria:** Subprocess 2-step workflow passes integration test ✅; container image (2.3) remains for K3.
+**Exit criteria:** Subprocess integration test ✅; worker image builds and passes `scripts/docker-worker-smoke.ps1` (invalid spec → exit 2). ✅
 
 ---
 
@@ -595,7 +595,7 @@ Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider A
 | Phase | Tests |
 |-------|--------|
 | 1 | Unit: inject, store, step spec builder — ✅ shipped |
-| 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; container smoke when 2.3 lands |
+| 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; container smoke — ✅ `scripts/docker-worker-smoke.ps1` |
 | 3 | kind/minikube: 2-step plan; workflow-level HF fallback |
 | 4 | Sidecar MCP smoke test |
 | 5 | Load + log correlation |

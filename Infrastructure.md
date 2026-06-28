@@ -38,7 +38,19 @@ When using containers, the repository defines a **`docker-compose.yml`** (or `co
 
 ## Kubernetes (planned)
 
-Distributed step execution (pod-per-step, coordinator + worker Jobs) is documented as a phased upgrade in [[Kubernetes-execution-upgrade]]. The pluggable execution backend refactor (CrewAI in-process default + subprocess/K8s backends) is in [[Dual-execution-framework]]. Current production-style paths remain bare metal/VM and Docker Compose until those roadmaps are implemented.
+Distributed step execution (pod-per-step, coordinator + worker Jobs) is documented in [[Kubernetes-execution-upgrade]]. Framework F0–F4 and K8s Phases 0–2 (worker CLI, image) are implemented in code; cluster Jobs (K3) are next.
+
+### Worker image (K8s Phase 2.3)
+
+Build from `agentic-orchestration-tool/`:
+
+```bash
+docker build -f docker/Dockerfile.worker -t agentic-orchestrator-worker:local .
+```
+
+See `agentic-orchestration-tool/docker/README.worker.md` for mounts, secrets, and smoke script (`scripts/docker-worker-smoke.ps1`). Set `AGENTIC_K8S_WORKER_IMAGE` when K3 Job templates land.
+
+Coordinator Deployment + Job manifests: K3.7 (not yet in repo).
 
 ## Related
 
