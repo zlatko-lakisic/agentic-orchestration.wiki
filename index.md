@@ -4,8 +4,6 @@ title: Home
 permalink: /
 ---
 
-> **Published site:** [https://zlatko-lakisic.github.io/agentic-orchestration/](https://zlatko-lakisic.github.io/agentic-orchestration/) — edit `docs/` in the [main repository](https://github.com/zlatko-lakisic/agentic-orchestration/tree/main/docs).
-
 # Agentic Orchestration — Wiki home
 
 This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-agnostic **CrewAI** orchestration layer with optional **MCP** tools, dynamic planning, browser UI, sessions, learning, and a local knowledge base.
