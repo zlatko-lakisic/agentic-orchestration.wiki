@@ -149,8 +149,8 @@ Use this table when prioritizing work. Each row maps to phase tasks below.
 |------|------------|---------------|
 | In-memory step handoffs | Coordinator + run store; port `_inject_previous_output_into_next_task` | 1, 3 |
 | Stdio MCP subprocesses | HTTP MCPs first; sidecars for fetch/filesystem; catalog filter in K8s mode | 3, 4 |
-| HF → Ollama execution fallback | Workflow-level retry in `main` (works for distributed backends today); per-step Job respawn deferred to post-K3-MVP | 3 (post-MVP) |
-| Provider recovery retry | Workflow-level today; per-step `recovery_hint` in `StepCoordinator` deferred to post-K3-MVP | 3 (post-MVP) |
+| HF → Ollama execution fallback | Workflow-level retry in `main` + **per-step** retry in distributed backends (`step_recovery.py`) | 3 ✅ |
+| Provider recovery retry | Workflow-level in-process + **per-step** via `recovery_hint` in `StepCoordinator` | 3 ✅ |
 | CrewAI MCP tool loop | Mini-Crew per pod (Option A) | 2 |
 | LLM provider abstraction | Same `AgentProvider` code inside worker image | 2 |
 | CrewOutput / artifacts | Worker `result.json` contract; thin adapter in coordinator | 1, 2 |
@@ -384,8 +384,8 @@ subprocess_runner.py          kubernetes_runner.py
 - [x] **3.1** K8s client — `kubernetes` Python package + `KubernetesJobRunner` (`kubernetes_jobs.py`).
 - [x] **3.2** Job template: labels `run_id`, `step_id`, `agent_provider_id`; TTL; worker args `…/{run_id}/{step_id}-spec.json`.
 - [x] **3.3** PVC mount on worker Jobs (`AGENTIC_K8S_RUN_STORE_PVC`); coordinator uses `AGENTIC_RUN_STORE_PATH` + `FileSystemRunStore`.
-- [ ] **3.4** _(post-K3-MVP)_ Per-step HF execution fallback: failed Job → parse error → rebuild config → new Job.
-- [ ] **3.5** _(post-K3-MVP)_ Per-step provider recovery via `recovery_hint` in `StepCoordinator`.
+- [x] **3.4** Per-step HF execution fallback: failed Job → parse error → rebuild config → new Job (`step_recovery.py`, `StepCoordinator` retry).
+- [x] **3.5** Per-step provider recovery via `recovery_hint` in `StepCoordinator` (`provider_recovery` → `recover_from_workflow_error`).
 - [x] **3.6** Workflow result records `k8s_jobs` metadata per step Job (`WorkflowExecutionResult.k8s_jobs`); session wiring deferred.
 - [x] **3.7** Sample manifests: `deploy/k8s/run-store-pvc.yaml`, `worker-job.example.yaml` (coordinator Deployment deferred).
 - [x] **3.8** Integration test: mocked Jobs (`tests/test_backend_kubernetes.py`) + live kind e2e in CI (`tests/test_kind_kubernetes_e2e.py`, stub worker).

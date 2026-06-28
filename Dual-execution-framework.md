@@ -365,7 +365,7 @@ def supports_distributed_steps(self) -> bool: ...
 | Execution unit | `python main.py --execute-step spec.json` per step |
 | Step handoff | `StepCoordinator` + filesystem run store |
 | MCP stdio | Works in worker subprocess |
-| HF fallback | Workflow-level via `main._run_dynamic_workflow_with_hf_fallback` | Per-step respawn deferred (K3.4 post-MVP) |
+| HF fallback | Workflow-level via `main._run_dynamic_workflow_with_hf_fallback` | Per-step via `step_recovery` + Job/subprocess retry |
 
 Proves the worker contract before K8s Phase 3.
 
@@ -378,7 +378,7 @@ Proves the worker contract before K8s Phase 3.
 | Execution unit | K8s Job → worker pod per step (`kubernetes_runner.py`, mirrors `subprocess_runner.py`) |
 | Step handoff | `StepCoordinator` + PVC-mounted `FileSystemRunStore` |
 | MCP stdio | Sidecars / HTTP MCPs (K8s plan Phase 4) |
-| HF fallback | Workflow-level via `main` for K3 MVP; per-step Job retry deferred |
+| HF fallback | Workflow-level via `main` for K3 MVP; per-step Job retry via `step_recovery` |
 
 This backend is a **thin adapter** over `StepCoordinator` + K8s client (same pattern as `subprocess_runner.py`); cluster manifests and worker image live in the K8s plan.
 
@@ -541,7 +541,7 @@ Track gaps when testing non-default backends.
 | `--dynamic-iterative` | ✅ today | TBD | TBD |
 | Stdio MCPs | ✅ | ✅ | K4 sidecars |
 | HF execution fallback | ✅ workflow-level | ✅ workflow-level | ✅ workflow-level (K3 MVP) |
-| Provider recovery | ✅ workflow-level | ✅ workflow-level | K3 MVP / per-step post-MVP |
+| Provider recovery | ✅ workflow-level | ✅ workflow-level | ✅ per-step (K3.5) |
 | Web UI progress lines | ✅ today | ✅ | K3 |
 | Session / KB / learning | ✅ today | ✅ | K3 |
 
