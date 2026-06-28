@@ -312,6 +312,7 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 - [x] **1.5** ~~Implement `InProcessExecutionBackend` step loop~~ — **Cancelled** (in-process keeps whole-crew kickoff per framework F2.5; not required for K8s).
 - [x] **1.6** Adapter for `output_artifacts.py` to consume `StepResult` / `result.json` — shipped in framework **F3**.
 - [x] **1.7** Unit tests: inject logic, store round-trip, materializer from default workflow YAML.
+- [x] **1.8** `AGENTIC_RUN_STORE_PATH` + `run_store_session()` — PVC-friendly `{base}/{run_id}/` layout; temp dir when unset (local dev).
 
 **Exit criteria:** Distributed backends use `StepCoordinator` + run store; subprocess integration test passes. ✅
 
@@ -563,6 +564,7 @@ Add to `.env.example` when implementing:
 | Variable | Default | Purpose |
 |----------|---------|---------|
 | `AGENTIC_EXECUTION_BACKEND` | `inprocess` | `inprocess` \| `kubernetes` \| `subprocess` |
+| `AGENTIC_RUN_STORE_PATH` | _(unset)_ | Mounted run store root; per-run dir `{path}/{run_id}/`. Temp dir when unset. |
 | `AGENTIC_K8S_NAMESPACE` | `agentic-orchestration` | Job namespace |
 | `AGENTIC_K8S_WORKER_IMAGE` | — | Worker container image |
 | `AGENTIC_K8S_RUN_STORE_PVC` | — | PVC name for run handoffs |
