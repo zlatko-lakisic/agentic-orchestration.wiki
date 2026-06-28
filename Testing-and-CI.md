@@ -12,6 +12,7 @@ How to run automated checks locally and on **GitHub** or **GitLab** for **agenti
 |------|------|-----------------|-------------|
 | **Unit** | Every commit / MR | No | ✅ Yes (default) |
 | **Import smoke** | Every commit / MR | No | ✅ Yes |
+| **Docker worker smoke** | Every commit / MR | No | ✅ Yes (K8s Phase 2.3) |
 | **Integration** | Manual / nightly (future) | Sometimes | ❌ Opt-in |
 | **Live LLM** | Local only unless secrets configured | Yes | ❌ Never by default |
 | **Backend parity** (F2.7 / dual framework) | After refactor lands | No for resolution tests | ✅ Planned |
@@ -58,8 +59,21 @@ Workflow: **`.github/workflows/ci.yml`** (on push to `main`/`master` and on pull
 |------|----------------|
 | **python-unit** | `pip install` + `pytest` (unit tier) |
 | **python-smoke-import** | Install runtime deps; import `orchestration.*` and `main` |
+| **docker-worker-smoke** | Build `docker/Dockerfile.worker`; invalid spec → exit 2 (`scripts/docker-worker-smoke.sh`) |
 
 No repository secrets required for default CI.
+
+**Local Docker smoke** (Windows / Linux):
+
+```powershell
+# Windows
+powershell -File scripts/docker-worker-smoke.ps1
+```
+
+```bash
+# Linux / macOS / Git Bash
+bash scripts/docker-worker-smoke.sh
+```
 
 ---
 
@@ -71,6 +85,7 @@ Pipeline: **`.gitlab-ci.yml`** at the monorepo root (runs on merge requests and 
 |------|----------------|
 | **unit-tests** | `pip install -r requirements-test.txt` + `pytest` |
 | **import-smoke** | Install full `requirements.txt`; import `orchestration.*` and `main` |
+| **docker-worker-smoke** | DinD: build worker image + smoke script (same as GitHub job) |
 
 **Enable:** push `.gitlab-ci.yml` to your GitLab project — GitLab picks it up automatically when CI/CD is enabled (**Settings → General → Visibility** and **Build → Pipelines**).
 
@@ -98,7 +113,9 @@ agentic-orchestration-tool/
 │   └── test_provider_goal_match.py
 └── scripts/
     ├── run-tests.sh
-    └── run-tests.ps1
+    ├── run-tests.ps1
+    ├── docker-worker-smoke.sh   # CI + Linux local
+    └── docker-worker-smoke.ps1  # Windows local
 ```
 
 Add new tests under `tests/`; keep fast pure logic in `@pytest.mark.unit`.
@@ -145,8 +162,8 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 
 ### Framework F4 — Subprocess backend
 
-- [ ] **T-F4** `@pytest.mark.integration` two-step subprocess run (mock worker or stub LLM)
-- [ ] Optional nightly workflow job for integration tier
+- [x] **T-F4** `@pytest.mark.backend_subprocess` two-step subprocess run (mock worker; `tests/test_backend_subprocess.py`)
+- [x] **T-F4-docker** Docker worker image smoke in CI (`scripts/docker-worker-smoke.sh`, job `docker-worker-smoke`)
 
 ### K8s plan K3+
 

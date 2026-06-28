@@ -595,7 +595,7 @@ Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider A
 | Phase | Tests |
 |-------|--------|
 | 1 | Unit: inject, store, step spec builder — ✅ shipped |
-| 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; container smoke — ✅ `scripts/docker-worker-smoke.ps1` |
+| 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; Docker smoke — ✅ CI `docker-worker-smoke` job |
 | 3 | kind/minikube: 2-step plan; workflow-level HF fallback |
 | 4 | Sidecar MCP smoke test |
 | 5 | Load + log correlation |
