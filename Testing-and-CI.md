@@ -169,7 +169,39 @@ Defer until the team wants local hooks; **GitHub Actions is the shared gate**.
 
 ## Optional: live LLM CI job
 
-If you add GitHub secrets (`OPENAI_API_KEY`, etc.), a **separate workflow** can run `@pytest.mark.live_llm` on schedule or `workflow_dispatch`. Keep it **opt-in** so forks and PRs from contributors do not fail on missing keys.
+Separate workflow: **`.github/workflows/live-llm.yml`**. Not required for PR merges.
+
+### One-time GitHub setup
+
+1. Open **https://github.com/zlatko-lakisic/agentic-orchestration/settings/secrets/actions**
+2. **New repository secret** → name `OPENAI_API_KEY`, value = your OpenAI key
+3. (Optional) add `OPENAI_MODEL_NAME` as a secret or rely on workflow env defaults
+
+### Run the job
+
+| Method | Command / action |
+|--------|------------------|
+| **GitHub UI** | **Actions** → **Live LLM** → **Run workflow** |
+| **CLI** | `gh workflow run live-llm.yml` |
+
+Weekly schedule: Mondays 06:00 UTC (disable by removing the `schedule` block in the workflow file).
+
+### What it runs
+
+`tests/test_live_llm_smoke.py` (`@pytest.mark.live_llm`):
+
+- Static `workflow.yaml` through in-process backend
+- Short `--dynamic` goal with `AGENTIC_PLANNER_MAX_STEPS=2`
+
+### Local (same tests)
+
+```bash
+cd agentic-orchestration-tool
+pip install pytest-timeout   # optional but used in CI
+pytest -m live_llm -o addopts="-ra"
+```
+
+Requires `OPENAI_API_KEY` in `.env` or the shell environment. Forks and PRs from contributors do not receive your secrets; the job skips cleanly when the key is missing.
 
 ---
 
