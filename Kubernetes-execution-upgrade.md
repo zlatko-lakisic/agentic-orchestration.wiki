@@ -2,7 +2,7 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** **K3 MVP implemented** (Job runner + dispatch + mocked integration tests + **kind CI e2e**). K4–K5 unchanged.
+**Status:** **K3 MVP + K4 implemented** (Job runner, kind CI e2e, MCP sidecars/gateways, planner filter). K5 unchanged.
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
@@ -279,7 +279,7 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 - [x] **0.3** Run store v1: **PVC + `FileSystemRunStore`** at mounted path (S3/MinIO/Redis deferred).
 - [x] **0.4** Sign off `ExecutionBackend` protocol — shipped in framework **F0** ([[Dual-execution-framework#executionbackend-protocol]]).
 - [x] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`) — implemented in `orchestration/backends/factory.py`.
-- [x] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)) — policy in `orchestration/k8s_mcp_compat.py`; planner wiring deferred to **K4.3**.
+- [x] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)) — policy in `orchestration/k8s_mcp_compat.py`; planner filter **K4.3** ✅.
 
 **Exit criteria:** Schema + contracts merged; Phase 0 complete ✅. K3 MVP uses HTTP-native MCPs only unless `AGENTIC_K8S_ALLOW_STDIO_MCPS=1` after K4 sidecars.
 
@@ -406,13 +406,13 @@ subprocess_runner.py          kubernetes_runner.py
 
 **Tasks:**
 
-- [ ] **4.1** Sidecar pattern doc + example manifest for `fetch_url` (stdio → local sidecar).
-- [ ] **4.2** Optional cluster Deployments for fetch/filesystem MCP as HTTP gateways.
-- [ ] **4.3** When `AGENTIC_EXECUTION_BACKEND=kubernetes`, filter planner MCP catalog to compatible entries (or mark `k8s_compatible: true` in YAML).
-- [ ] **4.4** Image pre-pull DaemonSet or documented node prep for worker image.
-- [ ] **4.5** Resource requests/limits per provider type (GPU nodeSelector for heavy local models).
+- [x] **4.1** Sidecar pattern doc + example manifest for `fetch_url` (`deploy/k8s/mcp-sidecars/`).
+- [x] **4.2** Optional cluster Deployments for fetch/filesystem MCP as HTTP gateways.
+- [x] **4.3** When `AGENTIC_EXECUTION_BACKEND=kubernetes`, filter planner MCP catalog (`apply_kubernetes_mcp_catalog_policy`).
+- [x] **4.4** Image pre-pull DaemonSet (`deploy/k8s/worker-image-prep.yaml`) + docs.
+- [x] **4.5** Resource requests/limits + GPU nodeSelector via env (`K8sSettings`, `k8s_worker_pod.py`).
 
-**Exit criteria:** At least one stdio MCP works via sidecar; planner never assigns broken MCP combos in K8s mode.
+**Exit criteria:** At least one stdio MCP works via sidecar (manual kind smoke with `AGENTIC_K8S_POD_SIDECAR_MCPS=fetch_url` or cluster gateway); planner never assigns broken MCP combos in K8s mode ✅ (unit tests + `apply_kubernetes_mcp_catalog_policy`).
 
 ---
 
@@ -543,7 +543,7 @@ The protocol, factory, and three backend classes are specified in [[Dual-executi
 
 ## MCP compatibility matrix (K8s mode)
 
-**Status:** ✅ **Signed off (K0.6, 2026-06-27)** — verified against shipped catalog in `config/mcp_providers/`. Code allowlist: `orchestration/k8s_mcp_compat.py`. Planner catalog filtering: **K4.3** (not K3 MVP).
+**Status:** ✅ **Signed off (K0.6, 2026-06-27)** — verified against shipped catalog in `config/mcp_providers/`. Code: `orchestration/k8s_mcp_compat.py`. Planner filter: **K4.3** ✅ (`apply_kubernetes_mcp_catalog_policy`).
 
 ### Shipped catalog
 
@@ -583,8 +583,14 @@ Add to `.env.example` when implementing:
 | `AGENTIC_K8S_WORKER_IMAGE` | — | Worker container image |
 | `AGENTIC_K8S_RUN_STORE_PVC` | — | PVC name for run handoffs |
 | `AGENTIC_K8S_JOB_TTL_SECONDS` | `3600` | Finished Job TTL |
-| `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | When `1`, allow stdio MCP ids in K8s mode (requires K4 sidecar). K3 MVP keeps this `0`. |
-| `AGENTIC_K8S_GPU_NODE_SELECTOR` | — | Optional JSON for GPU steps |
+| `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | When `1`, allow stdio MCP ids in K8s mode (requires K4 sidecar/gateway). |
+| `AGENTIC_K8S_MCP_FETCH_URL` | — | Cluster HTTP gateway for `fetch_url` (stdio → streamable_http rewrite) |
+| `AGENTIC_K8S_MCP_FILESYSTEM_URL` | — | Cluster HTTP gateway for `filesystem_local` |
+| `AGENTIC_K8S_POD_SIDECAR_MCPS` | — | Comma-separated MCP ids for in-pod supergateway sidecars (e.g. `fetch_url`) |
+| `AGENTIC_K8S_SUPERGATEWAY_IMAGE` | `ghcr.io/supercorp/supergateway:3.4.0` | Sidecar image for stdio→HTTP bridge |
+| `AGENTIC_K8S_WORKER_RESOURCES` | — | Optional JSON requests/limits for worker container |
+| `AGENTIC_K8S_GPU_NODE_SELECTOR` | — | Optional JSON nodeSelector when step provider is in `AGENTIC_K8S_GPU_PROVIDER_IDS` |
+| `AGENTIC_K8S_GPU_PROVIDER_IDS` | — | Comma-separated provider ids that trigger GPU nodeSelector |
 
 Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider API keys) unchanged.
 
@@ -597,7 +603,7 @@ Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider A
 | 1 | Unit: inject, store, step spec builder — ✅ shipped |
 | 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; Docker smoke — ✅ CI `docker-worker-smoke` job |
 | 3 | kind/minikube: 2-step plan; workflow-level HF fallback |
-| 4 | Sidecar MCP smoke test |
+| 4 | Sidecar MCP smoke test (manual kind); unit: `test_k8s_mcp_compat.py`, `test_k8s_worker_pod.py` — ✅ |
 | 5 | Load + log correlation |
 
 **Regression bar:** In-process mode (`AGENTIC_EXECUTION_BACKEND=inprocess`) must pass existing behavior for `--dynamic` and static workflows after each phase.
