@@ -1,9 +1,3 @@
----
-layout: default
-title: Sessions, learning, and KB
-permalink: /Sessions-learning-and-knowledge-base/
----
-
 # Sessions, learning, knowledge base, answer cache
 
 ![Memory and state management structure](assets/5.png)
@@ -51,6 +45,6 @@ For custom providers, hooks run in order: `validate_config` → `initialize` →
 
 ## Related
 
-- [Dynamic planning](Dynamic-planning/)
-- [Configuration](Configuration/)
-- [Web UI](Web-UI/) — ratings and chat flows
+- [[Dynamic-planning]]
+- [[Configuration]]
+- [[Web-UI]] — ratings and chat flows

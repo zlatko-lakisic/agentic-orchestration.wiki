@@ -1,9 +1,3 @@
----
-layout: default
-title: Home
-permalink: /
----
-
 # Agentic Orchestration — Wiki home
 
 This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-agnostic **CrewAI** orchestration layer with optional **MCP** tools, dynamic planning, browser UI, sessions, learning, and a local knowledge base.
@@ -19,22 +13,22 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 | Topic | Page |
 |--------|------|
-| Repository layout, components, data directories | [Architecture](Architecture/) |
-| Docker Compose, optional Ollama, volumes / networking | [Infrastructure](Infrastructure/) |
-| Dual execution framework (CrewAI + pluggable backends) | [Dual execution framework](Dual-execution-framework/) |
-| K8s execution upgrade roadmap (pod-per-step, phased) | [Kubernetes execution upgrade](Kubernetes-execution-upgrade/) |
-| Full list of shipped **agent provider** YAML templates | [Agent provider catalog](Agent-provider-catalog/) |
-| Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [MCP providers](MCP-providers/) |
-| Static workflows, router mode, `meta` blocks | [Workflows and router](Workflows-and-router/) |
-| `--dynamic`, `--dynamic-iterative`, planner, controller | [Dynamic planning](Dynamic-planning/) |
-| Sessions, learning loop, KB, answer cache | [Sessions learning and knowledge base](Sessions-learning-and-knowledge-base/) |
-| Environment variables (authoritative: `.env.example`) | [Configuration](Configuration/) |
-| Unit tests, GitHub Actions CI, test tiers | [Testing and CI](Testing-and-CI/) |
-| Versioning, changelog, GitHub Releases | [Releases](Releases/) |
-| WebSocket UI, `AGENTIC_*` web env, scripts | [Web UI](Web-UI/) |
-| CLI flags and modes | [CLI reference](CLI-reference/) |
-| Dependencies, upstream projects, licenses | [Third party projects](Third-party-projects/) |
-| How to publish these files on **GitHub Pages** | [GitHub Pages publish](GitHub-Pages-publish/) |
+| Repository layout, components, data directories | [[Architecture]] |
+| Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
+| Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
+| K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
+| Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
+| Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
+| Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
+| `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
+| Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |
+| Environment variables (authoritative: `.env.example`) | [[Configuration]] |
+| Unit tests, GitHub Actions CI, test tiers | [[Testing-and-CI]] |
+| Versioning, changelog, GitHub Releases | [[Releases]] |
+| WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |
+| CLI flags and modes | [[CLI-reference]] |
+| Dependencies, upstream projects, licenses | [[Third-party-projects]] |
+| How to publish these files to **GitLab Wiki** | [[GitLab-Wiki-publish]] |
 
 ## Recent project updates reflected here
 
@@ -71,4 +65,4 @@ When the wiki and repo diverge, prefer the **repository** for filenames, line-ac
 - Web: `agentic-orchestration-web/README.md`
 - Environment template: `agentic-orchestration-tool/.env.example`
 - Third-party list: `THIRD_PARTY_NOTICES.md`
-- Community MCP index: [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — see [MCP providers](MCP-providers/) for how our YAML maps to example entries there.
+- Community MCP index: [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — see [[MCP-providers]] for how our YAML maps to example entries there.

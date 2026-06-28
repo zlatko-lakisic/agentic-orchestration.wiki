@@ -1,9 +1,3 @@
----
-layout: default
-title: MCP providers
-permalink: /MCP-providers/
----
-
 # MCP providers (shipped catalog)
 
 The tool loads MCP **templates** from `agentic-orchestration-tool/config/mcp_providers/` (one `*.yaml` per integration unless using a legacy bundle file). Merge additional directories via `AGENTIC_EXTRA_MCP_PROVIDERS_PATH` (`;` on Windows, `:` on Unix).
@@ -61,7 +55,7 @@ Related listings are **alternatives or complements** for the same *kind* of capa
 
 ## Kubernetes compatibility (K0.6)
 
-When `AGENTIC_EXECUTION_BACKEND=kubernetes`, worker pods cannot spawn local stdio MCP subprocesses unless a **sidecar** is configured (K4). Policy: [Kubernetes execution upgrade](Kubernetes-execution-upgrade/#mcp-compatibility-matrix-k8s-mode); code allowlist: `orchestration/k8s_mcp_compat.py`.
+When `AGENTIC_EXECUTION_BACKEND=kubernetes`, worker pods cannot spawn local stdio MCP subprocesses unless a **sidecar** is configured (K4). Policy: [[Kubernetes-execution-upgrade#mcp-compatibility-matrix-k8s-mode]]; code allowlist: `orchestration/k8s_mcp_compat.py`.
 
 | `id` | K3 MVP (default) | Notes |
 |------|------------------|-------|
@@ -120,7 +114,7 @@ Planner catalog filtering for K8s mode is **K4.3**; until then, avoid stdio MCPs
 
 ## Related pages
 
-- [Dynamic planning](Dynamic-planning/) — when MCP sets appear in plans.
-- [Configuration](Configuration/) — env vars summary.
-- [Third party projects](Third-party-projects/) — upstream products and licenses.
+- [[Dynamic-planning]] — when MCP sets appear in plans.
+- [[Configuration]] — env vars summary.
+- [[Third-party-projects]] — upstream products and licenses.
 - [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — full community index.

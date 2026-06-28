@@ -1,9 +1,3 @@
----
-layout: default
-title: Architecture
-permalink: /Architecture/
----
-
 # Architecture
 
 ## High-level flow
@@ -61,7 +55,7 @@ Under `agentic-orchestration-tool/orchestration/`:
 ## Extension points
 
 - **More agents:** add YAML under `config/agent_providers/` or `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (Python provider classes).
-- **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [MCP providers](MCP-providers/) for shipped examples).
+- **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [[MCP-providers]] for shipped examples).
 - **Custom workflows:** add files under `config/workflows/`; optional `meta` for router inclusion.
 
-See also: [Agent provider catalog](Agent-provider-catalog/), [MCP providers](MCP-providers/), [Configuration](Configuration/), [Infrastructure](Infrastructure/) (Docker Compose, Ollama sidecar, volumes), [Dual execution framework](Dual-execution-framework/) (pluggable execution backends — F0–F3 shipped), [Kubernetes execution upgrade](Kubernetes-execution-upgrade/) (cluster delivery — K3+ pending).
+See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).

@@ -1,9 +1,3 @@
----
-layout: default
-title: CLI reference
-permalink: /CLI-reference/
----
-
 # CLI reference (`main.py`)
 
 All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args`). Paths are relative to the tool root unless absolute.
@@ -77,6 +71,6 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 
 ## Related
 
-- [Workflows and router](Workflows-and-router/)
-- [Dynamic planning](Dynamic-planning/)
-- [Configuration](Configuration/)
+- [[Workflows-and-router]]
+- [[Dynamic-planning]]
+- [[Configuration]]

@@ -1,9 +1,3 @@
----
-layout: default
-title: Agent provider catalog
-permalink: /Agent-provider-catalog/
----
-
 # Agent provider catalog
 
 Shipped templates live in **`agentic-orchestration-tool/config/agent_providers/`**: one **`*.yaml`** file per entry (or a legacy bundle YAML with a top-level `agent_providers` list). The dynamic planner picks **`id`** values from this catalog (subject to credentials, VRAM heuristics, and filters).
@@ -197,7 +191,7 @@ When you add or remove YAML files under `config/agent_providers/`, update the li
 
 ## See also
 
-- [Architecture](Architecture/)
-- [Dynamic planning](Dynamic-planning/)
-- [Configuration](Configuration/) — VRAM and provider filters
+- [[Architecture]]
+- [[Dynamic-planning]]
+- [[Configuration]] — VRAM and provider filters
 - Tool README: `agentic-orchestration-tool/README.md` — lifecycle hooks, `provider_class`

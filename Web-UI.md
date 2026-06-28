@@ -1,9 +1,3 @@
----
-layout: default
-title: Web UI
-permalink: /Web-UI/
----
-
 # Web UI
 
 **Package:** `agentic-orchestration-web/`
@@ -60,6 +54,6 @@ The server runs **local Python** with **user-supplied text**. Do **not** expose 
 ## Related
 
 - `agentic-orchestration-web/README.md`
-- [Configuration](Configuration/) — `AGENTIC_*` web variables
-- [Dynamic planning](Dynamic-planning/)
-- [Sessions learning and knowledge base](Sessions-learning-and-knowledge-base/) — ratings
+- [[Configuration]] — `AGENTIC_*` web variables
+- [[Dynamic-planning]]
+- [[Sessions-learning-and-knowledge-base]] — ratings
