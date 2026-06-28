@@ -2,7 +2,7 @@
 
 Living document for refactoring **Agentic Orchestration** so workflow **execution** is pluggable: **CrewAI in-process** remains the default, with optional backends for **subprocess workers** and **Kubernetes Jobs**.
 
-**Status:** **F0–F4 implemented** (in-process default unchanged). Subprocess workers are **opt-in** via `AGENTIC_SUBPROCESS_WORKERS=1` with `AGENTIC_EXECUTION_BACKEND=subprocess`. **F5 stub** (`KubernetesExecutionBackend` raises until K8s plan Phase 3).
+**Status:** **F0–F5 MVP implemented** (in-process default). Subprocess: `AGENTIC_SUBPROCESS_WORKERS=1`. Kubernetes: `AGENTIC_EXECUTION_BACKEND=kubernetes` + K8s env vars (cluster e2e manual).
 
 **Companion plan:** [[Kubernetes-execution-upgrade]] — distributed workers, cluster manifests, MCP sidecars, and K8s-specific ops. This page owns the **code seam**; the K8s page owns **cluster delivery**.
 
@@ -522,12 +522,11 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 
 **Depends on:** F4 ✅; K8s plan Phases K2.3 + K3.
 
-- [x] **F5.1** Stub class delegating to “not configured” until K8s client present.
-- [ ] **F5.0** Extend `execution_dispatch.py` so `kubernetes` backend routes to `execute_config` (companion K3.0).
-- [ ] **F5.2** Implement `kubernetes_runner.py` (mirror `subprocess_runner.py`) + Job spawn/wait/read per [[Kubernetes-execution-upgrade]] Phase 3.
-- [ ] **F5.3** Feature parity matrix vs in-process (K3 MVP: HTTP MCPs, workflow-level HF fallback).
+- [x] **F5.0** Extend `execution_dispatch.py` so `kubernetes` backend routes to `execute_config`.
+- [x] **F5.2** Implement `kubernetes_runner.py` + `kubernetes_jobs.py` (Job spawn/wait/read).
+- [ ] **F5.3** Feature parity matrix vs in-process — cluster e2e on kind (K3 MVP code ✅; live cluster pending).
 
-**Exit criteria:** `AGENTIC_EXECUTION_BACKEND=kubernetes` runs on kind/minikube.
+**Exit criteria:** `AGENTIC_EXECUTION_BACKEND=kubernetes` runs on kind/minikube — **code complete**; cluster validation manual.
 
 ---
 
@@ -537,8 +536,8 @@ Track gaps when testing non-default backends.
 
 | Capability | CrewAI in-process | Subprocess | Kubernetes |
 |------------|-------------------|------------|------------|
-| Static workflows | ✅ today | ✅ (workers opt-in) | K3 |
-| `--dynamic` | ✅ today | ✅ (workers opt-in) | K3 |
+| Static workflows | ✅ today | ✅ (workers opt-in) | ✅ mocked Jobs / kind manual |
+| `--dynamic` | ✅ today | ✅ (workers opt-in) | ✅ mocked Jobs / kind manual |
 | `--dynamic-iterative` | ✅ today | TBD | TBD |
 | Stdio MCPs | ✅ | ✅ | K4 sidecars |
 | HF execution fallback | ✅ workflow-level | ✅ workflow-level | ✅ workflow-level (K3 MVP) |

@@ -2,7 +2,7 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** **K1 + K2 largely complete** (via framework **F0–F4**): run store, materializer, `StepCoordinator`, `--execute-step` worker, subprocess backend + integration tests. **K3 next** (cluster Jobs / framework **F5**). K4–K5 unchanged (sidecars, ops polish).
+**Status:** **K3 MVP implemented** (Job runner + dispatch + mocked integration tests). Cluster e2e on kind is manual. K4–K5 unchanged.
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
@@ -380,17 +380,17 @@ subprocess_runner.py          kubernetes_runner.py
 
 **Tasks:**
 
-- [ ] **3.0** Extend `execution_dispatch.py`: `kubernetes` backend (or `supports_distributed_steps` without subprocess flag) calls `execute_config`.
-- [ ] **3.1** K8s client (official Python client or lightweight wrapper).
-- [ ] **3.2** Job template: labels `run_id`, `step_id`, `agent_provider_id`; TTL after finish; worker command `python main.py --execute-step /run/store/{step_id}-spec.json`.
-- [ ] **3.3** Mount run store **PVC** on coordinator + worker Jobs; reuse `FileSystemRunStore` at mount path (e.g. `/run/store`).
+- [x] **3.0** Extend `execution_dispatch.py`: `use_distributed_execute_config()` routes `kubernetes` → `execute_config`.
+- [x] **3.1** K8s client — `kubernetes` Python package + `KubernetesJobRunner` (`kubernetes_jobs.py`).
+- [x] **3.2** Job template: labels `run_id`, `step_id`, `agent_provider_id`; TTL; worker args `…/{run_id}/{step_id}-spec.json`.
+- [x] **3.3** PVC mount on worker Jobs (`AGENTIC_K8S_RUN_STORE_PVC`); coordinator uses `AGENTIC_RUN_STORE_PATH` + `FileSystemRunStore`.
 - [ ] **3.4** _(post-K3-MVP)_ Per-step HF execution fallback: failed Job → parse error → rebuild config → new Job.
 - [ ] **3.5** _(post-K3-MVP)_ Per-step provider recovery via `recovery_hint` in `StepCoordinator`.
-- [ ] **3.6** Session JSON extension: `k8s_run: { jobs: [...] }` per crew run.
-- [ ] **3.7** Compose/K8s manifest for coordinator Deployment (see [[Infrastructure]]).
-- [ ] **3.8** Integration test on kind/minikube: 2-step workflow (HTTP MCPs; mock or real LLM).
+- [x] **3.6** Workflow result records `k8s_jobs` metadata per step Job (`WorkflowExecutionResult.k8s_jobs`); session wiring deferred.
+- [x] **3.7** Sample manifests: `deploy/k8s/run-store-pvc.yaml`, `worker-job.example.yaml` (coordinator Deployment deferred).
+- [x] **3.8** Integration test: 2-step workflow with mocked Jobs (`tests/test_backend_kubernetes.py`); kind/minikube e2e manual/opt-in.
 
-**K3 MVP exit criteria:** Full sequential run on kind with HTTP MCPs; `(progress)` lines; workflow-level HF fallback via existing `main` path. Per-step retry (3.4–3.5) not required for MVP.
+**K3 MVP exit criteria:** Code path complete ✅; validated with mocked Jobs in CI. **Cluster e2e** (real kind + HTTP MCPs) is manual until a `workflow_dispatch` job is added.
 
 ---
 
