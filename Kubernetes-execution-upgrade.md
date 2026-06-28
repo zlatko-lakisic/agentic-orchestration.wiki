@@ -1,12 +1,18 @@
+---
+layout: default
+title: Kubernetes execution upgrade
+permalink: /Kubernetes-execution-upgrade/
+---
+
 # Kubernetes execution upgrade roadmap
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
 **Status:** **K3 MVP implemented** (Job runner + dispatch + mocked integration tests). Cluster e2e on kind is manual. K4–K5 unchanged.
 
-**Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
+**Companion plan:** [Dual execution framework](Dual-execution-framework/) — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
-**Related:** [[Architecture]], [[Infrastructure]], [[Dynamic-planning]], [[MCP-providers]], [[Configuration]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]]
+**Related:** [Architecture](Architecture/), [Infrastructure](Infrastructure/), [Dynamic planning](Dynamic-planning/), [MCP providers](MCP-providers/), [Configuration](Configuration/), [Sessions learning and knowledge base](Sessions-learning-and-knowledge-base/), [Dual execution framework](Dual-execution-framework/)
 
 ---
 
@@ -14,7 +20,7 @@ Living document for evolving **Agentic Orchestration** from in-process CrewAI `k
 
 Two separate roadmaps; one system.
 
-| | [[Dual-execution-framework]] | This page (K8s upgrade) |
+| | [Dual execution framework](Dual-execution-framework/) | This page (K8s upgrade) |
 |---|-------------------------------|-------------------------|
 | **Delivers** | `ExecutionBackend`, `StepCoordinator`, backend factory, CrewAI extract | Worker image, Jobs, PVCs, sidecars, kind tests |
 | **Required first** | F0–F4 complete ✅ | K0 sign-off + K2.3 worker image before K3 |
@@ -31,7 +37,7 @@ See the companion plan for module layout (`orchestration/backends/`), `Execution
 |------|--------|
 | **Optional K8s execution** | Local in-process mode remains the default for dev; K8s is opt-in. |
 | **Preserve orchestration brain** | Planner, YAML catalogs, session/KB/learning, artifact pipeline stay central. |
-| **Shared YAML config** | Agent, MCP, and workflow YAML unchanged across backends — [[Dual-execution-framework#shared-configuration-yaml-unchanged]]. |
+| **Shared YAML config** | Agent, MCP, and workflow YAML unchanged across backends — [Dual execution framework](Dual-execution-framework/#shared-configuration-yaml-unchanged). |
 | **Isolate agents per step** | Each planned step can run in its own pod with secrets, resources, and crash isolation. |
 | **Minimize CrewAI loss** | Prefer **mini-Crew per pod** (1 agent, 1 task) so MCP tool loops and provider code reuse stay intact. |
 | **Incremental delivery** | Each phase ships value; no big-bang rewrite. |
@@ -41,7 +47,7 @@ See the companion plan for module layout (`orchestration/backends/`), `Execution
 - Replacing the dynamic planner with a K8s-native workflow engine (Argo, Temporal, etc.).
 - In-run CrewAI delegation / hierarchical manager agents (not used today; defer unless needed).
 - Multi-tenant hardening beyond what Compose/K8s secrets already imply.
-- Forked or backend-specific agent/MCP/workflow YAML catalogs (runtime policy only; see [[Dual-execution-framework#shared-configuration-yaml-unchanged]]).
+- Forked or backend-specific agent/MCP/workflow YAML catalogs (runtime policy only; see [Dual execution framework](Dual-execution-framework/#shared-configuration-yaml-unchanged)).
 
 ---
 
@@ -270,14 +276,14 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Standalone:** ✅ Yes — gate for all other phases.
 
-**Companion plan:** Pair with [[Dual-execution-framework]] Phase **F0** (Python types must match schemas below).
+**Companion plan:** Pair with [Dual execution framework](Dual-execution-framework/) Phase **F0** (Python types must match schemas below).
 
 **Objective:** Agree on contracts so phases 1–3 can proceed in parallel later.
 
 - [x] **0.1** Step spec JSON schema v0.1 — implemented in `StepSpec.to_dict()` / materializer; formal wiki review optional.
 - [x] **0.2** Worker `result.json` contract v0.1 — implemented in `StepResult` / `execute_step.py`; formal wiki review optional.
 - [x] **0.3** Run store v1: **PVC + `FileSystemRunStore`** at mounted path (S3/MinIO/Redis deferred).
-- [x] **0.4** Sign off `ExecutionBackend` protocol — shipped in framework **F0** ([[Dual-execution-framework#executionbackend-protocol]]).
+- [x] **0.4** Sign off `ExecutionBackend` protocol — shipped in framework **F0** ([Dual execution framework](Dual-execution-framework/#executionbackend-protocol)).
 - [x] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`) — implemented in `orchestration/backends/factory.py`.
 - [x] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)) — policy in `orchestration/k8s_mcp_compat.py`; planner wiring deferred to **K4.3**.
 
@@ -291,7 +297,7 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Depends on:** Phase 0.
 
-**Companion plan:** Overlaps [[Dual-execution-framework]] Phases **F2** (materializer, `StepCoordinator`) and **F1** (CrewAI backend extract). Coordinate so run store and step specs are not implemented twice.
+**Companion plan:** Overlaps [Dual execution framework](Dual-execution-framework/) Phases **F2** (materializer, `StepCoordinator`) and **F1** (CrewAI backend extract). Coordinate so run store and step specs are not implemented twice.
 
 **Parallel with:** Phase 2 (after Phase 0; Phase 1 should lead spec generation).
 
@@ -531,7 +537,7 @@ Coordinator maps `recovery_hint` to existing Python (`execution_fallback`, `reco
 
 ## ExecutionBackend (defined in companion plan)
 
-The protocol, factory, and three backend classes are specified in [[Dual-execution-framework]] — not duplicated here.
+The protocol, factory, and three backend classes are specified in [Dual execution framework](Dual-execution-framework/) — not duplicated here.
 
 | Backend | Env value | Defined in |
 |---------|-----------|------------|
@@ -567,7 +573,7 @@ When `AGENTIC_EXECUTION_BACKEND=kubernetes`:
 2. **Opt-in stdio:** set `AGENTIC_K8S_ALLOW_STDIO_MCPS=1` only after a sidecar template exists for that MCP (K4).
 3. **Unknown ids** (extra catalog paths): excluded in K8s mode until explicitly classified in `k8s_mcp_compat.py` or documented.
 
-**No new YAML schema** — runtime policy only ([[Dual-execution-framework#shared-configuration-yaml-unchanged]]).
+**No new YAML schema** — runtime policy only ([Dual execution framework](Dual-execution-framework/#shared-configuration-yaml-unchanged)).
 
 ---
 
@@ -613,7 +619,7 @@ Record decisions here as the project proceeds.
 | 2025-06-26 | Adopt mini-Crew per pod (Option A) | Preserves MCP loop and provider code; matches current sequential usage |
 | 2025-06-26 | Coordinator owns step loop, not whole-crew kickoff | Aligns with existing planner-as-brain architecture |
 | 2025-06-26 | Phases 1 ‖ 2 parallel after Phase 0; Phase 3 requires both | Maximizes independent delivery; avoids K8s before local subprocess works |
-| 2025-06-26 | Split plans: [[Dual-execution-framework]] (code seam) + this page (K8s) | Framework F0–F4 before K8s Phase 3 |
+| 2025-06-26 | Split plans: [Dual execution framework](Dual-execution-framework/) (code seam) + this page (K8s) | Framework F0–F4 before K8s Phase 3 |
 | 2026-06-26 | Framework F4 complete — subprocess proves distributed contract | K3 is adapter swap, not replan |
 | 2026-06-26 | Run store v1: **PVC + `FileSystemRunStore`** | Reuse local/subprocess code; mount at `/run/store`; S3/Redis deferred |
 | 2026-06-26 | K3 MVP: workflow-level HF fallback only | Per-step Job retry (3.4–3.5) deferred; `main._run_dynamic_workflow_with_hf_fallback` already covers distributed runs |
@@ -655,7 +661,7 @@ Record decisions here as the project proceeds.
 
 ### Linear default (historical — for reference)
 
-**Framework plan ([[Dual-execution-framework]]):** F0 → F1 → F2 → F3 → F4 ✅
+**Framework plan ([Dual execution framework](Dual-execution-framework/)):** F0 → F1 → F2 → F3 → F4 ✅
 
 **K8s plan (this page):** K2.3 → K3 → K4 → K5
 
@@ -699,6 +705,6 @@ You do not need to complete all phases:
 ## Wiki maintenance
 
 - [x] Cross-check phase checkboxes after F4 subprocess smoke (this page updated 2026-06).
-- [ ] Update [[Infrastructure]] with K8s Deployment/Job manifests and networking (K3.7).
-- [ ] Update [[Architecture]] execution diagram for distributed backends.
-- [ ] Update [[Configuration]] with K8s env vars when K3 lands.
+- [ ] Update [Infrastructure](Infrastructure/) with K8s Deployment/Job manifests and networking (K3.7).
+- [ ] Update [Architecture](Architecture/) execution diagram for distributed backends.
+- [ ] Update [Configuration](Configuration/) with K8s env vars when K3 lands.

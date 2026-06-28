@@ -1,8 +1,14 @@
+---
+layout: default
+title: Testing and CI
+permalink: /Testing-and-CI/
+---
+
 # Testing and CI
 
-How to run automated checks locally and on **GitHub** or **GitLab** for **agentic-orchestration**. Designed to grow with [[Dual-execution-framework]] and [[Kubernetes-execution-upgrade]] without requiring API keys or a cluster for the default tier.
+How to run automated checks locally and on **GitHub** or **GitLab** for **agentic-orchestration**. Designed to grow with [Dual execution framework](Dual-execution-framework/) and [Kubernetes execution upgrade](Kubernetes-execution-upgrade/) without requiring API keys or a cluster for the default tier.
 
-**Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]]
+**Related:** [Configuration](Configuration/), [Architecture](Architecture/), [Dual execution framework](Dual-execution-framework/), [Kubernetes execution upgrade](Kubernetes-execution-upgrade/)
 
 ---
 
@@ -139,7 +145,7 @@ Register new markers in `pytest.ini` when adding tiers.
 
 ## Roadmap — tests for dual execution framework
 
-Align with [[Dual-execution-framework]] guardrails and phases.
+Align with [Dual execution framework](Dual-execution-framework/) guardrails and phases.
 
 ### Now (shipped)
 
@@ -238,5 +244,5 @@ Requires `OPENAI_API_KEY` in `.env` or the shell environment. Forks and PRs from
 When adding backend tests, update:
 
 - This page — marker table and roadmap checkboxes
-- [[Dual-execution-framework]] — guardrail **G4** / **F2.7**
-- [[Kubernetes-execution-upgrade]] — testing strategy table
+- [Dual execution framework](Dual-execution-framework/) — guardrail **G4** / **F2.7**
+- [Kubernetes execution upgrade](Kubernetes-execution-upgrade/) — testing strategy table

@@ -1,3 +1,9 @@
+---
+layout: default
+title: Workflows and router
+permalink: /Workflows-and-router/
+---
+
 # Workflows and router
 
 ![Multi-agent collaboration flow](assets/4.png)
@@ -61,5 +67,5 @@ Flags: `--config-dir`, `--router-model`, `--router-host`.
 
 ## Related
 
-- [[CLI-reference]] — `--batch`, `-i` / `--interactive`
-- [[Dynamic-planning]] — alternative: no fixed YAML; planner builds ephemeral workflow
+- [CLI reference](CLI-reference/) — `--batch`, `-i` / `--interactive`
+- [Dynamic planning](Dynamic-planning/) — alternative: no fixed YAML; planner builds ephemeral workflow

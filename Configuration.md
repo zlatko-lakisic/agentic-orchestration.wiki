@@ -1,3 +1,9 @@
+---
+layout: default
+title: Configuration
+permalink: /Configuration/
+---
+
 # Configuration (environment variables)
 
 **Authoritative reference:** `agentic-orchestration-tool/.env.example` — every variable is documented inline with defaults and behavior.
@@ -16,7 +22,7 @@
 | **Sessions** | `AGENTIC_ORCHESTRATOR_*` |
 | **VRAM / hardware** | `AGENTIC_ASSUME_VRAM_GB`, `AGENTIC_MAX_VRAM_FRACTION`, `AGENTIC_MAX_VRAM_GB`, disable filters |
 | **MCP** | `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`, `HOME_ASSISTANT_*`, `BRAVE_SEARCH_*`, `TAVILY_API_KEY`, `EXA_API_KEY`, `AGENTIC_MCP_FETCH_ENABLED`, `AGENTIC_MCP_MEMORY_MCP_ENABLED`, `FILESYSTEM_MCP_ALLOWED_DIRECTORY`, goal-match toggles |
-| **Execution backend** | `AGENTIC_EXECUTION_BACKEND`, `AGENTIC_SUBPROCESS_WORKERS`, `AGENTIC_RUN_STORE_PATH` | See [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]] |
+| **Execution backend** | `AGENTIC_EXECUTION_BACKEND`, `AGENTIC_SUBPROCESS_WORKERS`, `AGENTIC_RUN_STORE_PATH` | See [Dual execution framework](Dual-execution-framework/), [Kubernetes execution upgrade](Kubernetes-execution-upgrade/) |
 | **Progress / step context** | `AGENTIC_PROGRESS`, `AGENTIC_STEP_CONTEXT_*` |
 | **Learning & KB** | `AGENTIC_LEARNING*`, `AGENTIC_KB*` |
 | **Answer cache** | `AGENTIC_ANSWER_CACHE` |
@@ -33,9 +39,9 @@
 | `AGENTIC_EXECUTION_BACKEND` | `inprocess` | `inprocess` (CrewAI in-process), `subprocess`, or `kubernetes` (stub). Aliases: `crewai`, `k8s`. |
 | `AGENTIC_SUBPROCESS_WORKERS` | `0` | When `1` and backend is `subprocess`, run each step via `python main.py --execute-step`. Otherwise subprocess backend falls back to in-process CrewAI. |
 | `AGENTIC_RUN_STORE_PATH` | _(unset)_ | Mounted directory for distributed step handoffs: `{path}/{run_id}/{step_id}/result.json`. Used by subprocess workers today; same path on a PVC for K8s Jobs. When unset, each run uses a temp directory. |
-| `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | K8s mode only: when `1`, allow stdio MCP ids if sidecars exist (K4). K3 MVP keeps `0`. See [[Kubernetes-execution-upgrade#mcp-compatibility-matrix-k8s-mode]]. |
+| `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | K8s mode only: when `1`, allow stdio MCP ids if sidecars exist (K4). K3 MVP keeps `0`. See [Kubernetes execution upgrade](Kubernetes-execution-upgrade/#mcp-compatibility-matrix-k8s-mode). |
 
-See [[Dual-execution-framework]] for architecture and phased rollout. See [[Kubernetes-execution-upgrade]] for PVC layout on cluster.
+See [Dual execution framework](Dual-execution-framework/) for architecture and phased rollout. See [Kubernetes execution upgrade](Kubernetes-execution-upgrade/) for PVC layout on cluster.
 
 ## Notable runtime toggles
 
@@ -60,6 +66,6 @@ Never commit `.env` or tokens. `.env` files are gitignored by convention.
 
 ## Related
 
-- [[MCP-providers]] — required env per integration; [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) cross-reference
-- [[CLI-reference]]
+- [MCP providers](MCP-providers/) — required env per integration; [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) cross-reference
+- [CLI reference](CLI-reference/)
 - Root `README.md` — summary table

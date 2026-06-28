@@ -1,3 +1,9 @@
+---
+layout: default
+title: Third-party projects
+permalink: /Third-party-projects/
+---
+
 # Third-party projects and references
 
 This page summarizes **upstream products and libraries** used or integrated by the repository. **License and version detail** for direct Python/npm dependencies are maintained in the root file **`THIRD_PARTY_NOTICES.md`** — keep that file in sync when you change `requirements.txt` or `package.json`.
@@ -36,7 +42,7 @@ Shipped catalog entries and **example** related projects from that list:
 | `memory_knowledge_graph` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (memory) | [modelcontextprotocol/server-memory](https://github.com/modelcontextprotocol/servers) |
 | `filesystem_local` | [MCP servers monorepo](https://github.com/modelcontextprotocol/servers) (filesystem) | [modelcontextprotocol/server-filesystem](https://github.com/modelcontextprotocol/servers) |
 
-Details and caveats (official HA endpoint vs community servers, env vars): **[[MCP-providers]]**.
+Details and caveats (official HA endpoint vs community servers, env vars): **[MCP providers](MCP-providers/)**.
 
 ## Model providers (configuration targets)
 
@@ -66,6 +72,6 @@ Apache-2.0 — see `LICENSE` and `NOTICE` in the project root.
 
 ## Related wiki pages
 
-- [[Architecture]]
-- [[MCP-providers]]
-- [[Agent-provider-catalog]]
+- [Architecture](Architecture/)
+- [MCP providers](MCP-providers/)
+- [Agent provider catalog](Agent-provider-catalog/)
