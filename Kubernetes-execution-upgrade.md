@@ -2,9 +2,9 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** **Partial** — framework F0–F3 done; K1/K2 overlap implemented locally (run store, materializer, `--execute-step` worker). K3+ (cluster Jobs) not started.
+**Status:** **K1 + K2 largely complete** (via framework **F0–F4**): run store, materializer, `StepCoordinator`, `--execute-step` worker, subprocess backend + integration tests. **K3 next** (cluster Jobs / framework **F5**). K4–K5 unchanged (sidecars, ops polish).
 
-**Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Implement framework Phases **F0–F3** before K8s Phase 3.
+**Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
 **Related:** [[Architecture]], [[Infrastructure]], [[Dynamic-planning]], [[MCP-providers]], [[Configuration]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]]
 
@@ -17,8 +17,8 @@ Two separate roadmaps; one system.
 | | [[Dual-execution-framework]] | This page (K8s upgrade) |
 |---|-------------------------------|-------------------------|
 | **Delivers** | `ExecutionBackend`, `StepCoordinator`, backend factory, CrewAI extract | Worker image, Jobs, PVCs, sidecars, kind tests |
-| **Required first** | F0–F3 before K8s backend works | K0–K2 before K8s Phase 3 |
-| **Value without cluster** | ✅ F1 alone improves structure; F4 = subprocess workers | ❌ until Phase 3 |
+| **Required first** | F0–F4 complete ✅ | K0 sign-off + K2.3 worker image before K3 |
+| **Value without cluster** | ✅ F4 = subprocess workers prove distributed contract | ❌ until Phase 3 |
 | **Shared artifacts** | Python types | Step spec + result JSON schemas (canonical) |
 
 See the companion plan for module layout (`orchestration/backends/`), `ExecutionBackend` protocol, and framework Phases F0–F5.
@@ -52,22 +52,23 @@ See the companion plan for module layout (`orchestration/backends/`), `Execution
 | **Coordinator** | Process that owns the step loop: spawn workers, hand off outputs, retries, sessions. Today this logic lives in `main.py` + `runner.py`. |
 | **Worker** | Ephemeral pod/Job that executes **one** planned step and writes results to shared storage. |
 | **Crew run** | One user goal → one plan → N sequential steps. Maps to a K8s **Job** graph or coordinator-managed Job chain, **not** a K8s Node. |
-| **Run store** | PVC, object store, or Redis namespace holding step inputs/outputs for a single `run_id`. |
+| **Run store** | PVC mounted at a shared path for v1; same `FileSystemRunStore` as local/subprocess (S3/Redis deferred) |
 
 ---
 
 ## Current vs target architecture
 
-### Today
+### Today (default + subprocess)
 
 ```
 Web UI → spawn python main.py
-         → Planner (optional) → WorkflowConfig
-         → build_workflow() → Crew.kickoff() in one process
+         → execution_backend_from_env()
+         → inprocess: build_workflow() → Crew.kickoff() in one process
+         → subprocess (AGENTIC_SUBPROCESS_WORKERS=1): StepCoordinator → --execute-step workers
          → sessions / KB / artifacts
 ```
 
-Key modules: `orchestration/runner.py`, `orchestration/dynamic_planner.py`, `agent_providers/*`, `orchestration/mcp_providers_catalog.py`.
+Key modules: `orchestration/execution_dispatch.py`, `orchestration/runner.py`, `orchestration/backends/subprocess_runner.py`, `orchestration/execute_step.py`, `orchestration/dynamic_planner.py`.
 
 ### Target (K8s mode)
 
@@ -115,8 +116,8 @@ flowchart TB
 | Dynamic planner | ✅ | May filter MCP catalog in K8s mode |
 | Agent provider YAML + factory | ✅ | Workers call same `build_agent()` |
 | MCP catalog resolution | ✅ | Prefer HTTP MCPs; stdio → sidecar or cluster service |
-| `runner.py` sequential inject logic | ✅ | Move inject into coordinator (pure function) |
-| `execution_fallback.py` | ✅ | Coordinator retries Job after HF fallback |
+| `runner.py` sequential inject logic | ✅ | Ported to `step_context.prepare_step_description` + `StepCoordinator` ✅ |
+| `execution_fallback.py` | ✅ | Workflow-level HF fallback via `main._run_dynamic_workflow_with_hf_fallback`; per-step retry deferred (see Phase 3) |
 | Session / learning / KB | ✅ | Add K8s run metadata to session JSON |
 | `crew.kickoff()` whole crew | ❌ (K8s mode) | Replaced by coordinator step loop |
 | Web spawn single process | ⚠️ | Coordinator still spawns or embeds tool; workers separate |
@@ -148,8 +149,8 @@ Use this table when prioritizing work. Each row maps to phase tasks below.
 |------|------------|---------------|
 | In-memory step handoffs | Coordinator + run store; port `_inject_previous_output_into_next_task` | 1, 3 |
 | Stdio MCP subprocesses | HTTP MCPs first; sidecars for fetch/filesystem; catalog filter in K8s mode | 3, 4 |
-| HF → Ollama execution fallback | Coordinator catches worker failure; reuse `workflow_config_after_hf_litellm_fallback`; respawn Job | 3 |
-| Provider recovery retry | Structured worker failure + coordinator retry once | 3 |
+| HF → Ollama execution fallback | Workflow-level retry in `main` (works for distributed backends today); per-step Job respawn deferred to post-K3-MVP | 3 (post-MVP) |
+| Provider recovery retry | Workflow-level today; per-step `recovery_hint` in `StepCoordinator` deferred to post-K3-MVP | 3 (post-MVP) |
 | CrewAI MCP tool loop | Mini-Crew per pod (Option A) | 2 |
 | LLM provider abstraction | Same `AgentProvider` code inside worker image | 2 |
 | CrewOutput / artifacts | Worker `result.json` contract; thin adapter in coordinator | 1, 2 |
@@ -208,7 +209,7 @@ After **Phase 0** is locked:
 | Phase 4 **design/docs** (sidecar manifests, MCP matrix) | Phase 1 or 2 | Draft sidecars before K8s exists; cannot prove until Phase 3. |
 | Phase 5 **CrewAI pin / worker image policy** | Phase 2 | Image tagging and upgrade runbook do not require a cluster. |
 
-**Phase 3** should start only when **1 and 2** are done enough for a local subprocess demo: coordinator spawns worker, shared store, one step completes.
+**Phase 3** should start when **K0 is signed off**, **subprocess demo works** (✅ F4), and **worker image** (K2.3) exists for Job pods.
 
 Phases **4 and 5** are enhancements, not prerequisites for a minimal K8s demo (HTTP MCPs only).
 
@@ -219,7 +220,7 @@ Treat these as separate milestones you can stop after:
 | Track | Phases | Outcome | Skip |
 |-------|--------|---------|------|
 | **Refactor only** | 0, 1 | `ExecutionBackend`, step specs, in-process loop — no containers, no K8s | 2–5 |
-| **Worker isolation** | 0, 1, 2 | `--execute-step`, worker image, `SubprocessExecutionBackend` on bare metal/Compose | 3–5 |
+| **Worker isolation** | 0, 1, 2 | `--execute-step`, `SubprocessExecutionBackend`, subprocess integration tests | 3–5 ✅ **shipped via F4** |
 | **Kubernetes (HTTP MCPs)** | 0, 1, 2, 3 | Full K8s sequential runs with streamable HTTP MCPs | 4 (initially), 5 |
 | **K8s MCP parity** | 0–4 | Stdio MCPs via sidecars; planner catalog policy | 5 until needed |
 | **Production hardening** | 5 (after 3) | Warm pool, centralized logging, load tests | — |
@@ -229,7 +230,7 @@ Treat these as separate milestones you can stop after:
 | Goal | Phases required | Can skip |
 |------|-----------------|----------|
 | Better code structure only | 0, 1 | 2–5 |
-| Containerized agents, no K8s | 0, 1, 2 | 3–5 |
+| Containerized agents, no K8s | 0, 1, 2 | 3–5 | Subprocess path ✅; container image (2.3) still open |
 | K8s with HTTP MCPs only | 0, 1, 2, 3 | 4 (initially), 5 |
 | Full K8s parity with local MCPs | 0–4 | 5 until needed |
 
@@ -240,6 +241,24 @@ Treat these as separate milestones you can stop after:
 3. **Phase 3 is not independent** — it glues Phase 1 (coordinator + store) and Phase 2 (worker) onto a cluster.
 4. **Phases 4 and 5 are optional depth** — not required for a first K8s demo.
 5. **Each track can ship on its own** — stopping after Phase 1 or Phase 1+2 is valid; you do not need K8s to get value from this roadmap.
+
+---
+
+## Post-F4 plan adjustments (2026-06)
+
+Framework **F4** (subprocess backend) validated the distributed contract locally. **No architecture replan** — K3 remains “swap subprocess spawn for K8s Job.” Updates from implementation:
+
+| Topic | Adjustment |
+|-------|------------|
+| **K1 / K2** | Effectively done via F2 + F4; remaining K2 work is worker **Dockerfile** (2.3) and log prefixes (2.2). |
+| **Run store v1** | **PVC + `FileSystemRunStore`** at a mounted path (e.g. `/run/store`) — reuse subprocess code; S3/Redis deferred. |
+| **K3 runner** | Add `kubernetes_runner.py` mirroring `subprocess_runner.py` — same `StepCoordinator`, different spawn. |
+| **CLI dispatch** | **K3.0:** extend `execution_dispatch.py` so `kubernetes` backend routes to `execute_config` (today only `AGENTIC_SUBPROCESS_WORKERS=1` enables distributed path). |
+| **Phase 1.5** | **Cancelled** — in-process keeps whole-crew kickoff; not required for K8s. |
+| **HF fallback / recovery** | **K3 MVP:** workflow-level only (already in `main`); per-step Job retry deferred post-MVP. |
+| **Phase 1.6** | Done in framework **F3** (`output_artifacts.py` adapters). |
+
+**Minimal path to K3:** K0 sign-off → K2.3 worker image → K3.0 dispatch → K3.1–3.3 Job + PVC → K3.8 kind test (HTTP MCPs only; K4 for stdio).
 
 ---
 
@@ -255,14 +274,14 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Objective:** Agree on contracts so phases 1–3 can proceed in parallel later.
 
-- [ ] **0.1** Review and approve step spec JSON schema (below).
-- [ ] **0.2** Review worker `result.json` contract (below).
-- [ ] **0.3** Choose run store for v1: `PVC` | `S3/MinIO` | `Redis` (record decision in [Decision log](#decision-log)).
-- [ ] **0.4** Sign off `ExecutionBackend` protocol in [[Dual-execution-framework#executionbackend-protocol]] (not duplicated here).
+- [x] **0.1** Step spec JSON schema v0.1 — implemented in `StepSpec.to_dict()` / materializer; formal wiki review optional.
+- [x] **0.2** Worker `result.json` contract v0.1 — implemented in `StepResult` / `execute_step.py`; formal wiki review optional.
+- [x] **0.3** Run store v1: **PVC + `FileSystemRunStore`** at mounted path (S3/MinIO/Redis deferred).
+- [x] **0.4** Sign off `ExecutionBackend` protocol — shipped in framework **F0** ([[Dual-execution-framework#executionbackend-protocol]]).
 - [x] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`) — implemented in `orchestration/backends/factory.py`.
 - [ ] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)).
 
-**Exit criteria:** Schema + contracts merged in wiki; F0 and K0 complete together; no open blocking decisions for Phase 1.
+**Exit criteria:** Blocking decisions closed for K3 (PVC store ✅); MCP matrix sign-off before planner filtering in K4.
 
 ---
 
@@ -276,13 +295,13 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Parallel with:** Phase 2 (after Phase 0; Phase 1 should lead spec generation).
 
-**Objective:** Run store and step handoff contract ready for subprocess/K8s workers. In-process execution may still use whole-crew kickoff until framework F2/F4 lands.
+**Objective:** Run store and step handoff contract ready for subprocess/K8s workers. ✅ Shipped via framework **F2** + **F4**.
 
 **Code touchpoints:**
 
-- `orchestration/run_store.py` — abstract + filesystem impl (this plan)
-- `orchestration/workflow_materializer.py`, `step_coordinator.py` — framework plan F2
-- `orchestration/backends/crewai.py` — framework plan F1
+- `orchestration/run_store.py` — abstract + filesystem impl ✅
+- `orchestration/workflow_materializer.py`, `step_coordinator.py` — framework F2 ✅
+- `orchestration/backends/crewai.py` — framework F1 ✅
 
 **Tasks:**
 
@@ -290,11 +309,11 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 - [x] **1.2** Implement `build_step_specs(config: WorkflowConfig) -> list[StepSpec]` (`workflow_materializer.py`).
 - [x] **1.3** Port prior-output injection to `prepare_step_description(step, prior_output)` (`step_context.py`).
 - [x] **1.4** Implement filesystem run store: `{run_id}/{step_id}/result.json` (`run_store.py`).
-- [ ] **1.5** Implement `InProcessExecutionBackend`: loop steps, call existing `build_workflow` single-step or mini-crew path (deferred — in-process still uses whole-crew kickoff).
-- [ ] **1.6** Adapter for `output_artifacts.py` to consume `StepResult` / `result.json`.
+- [x] **1.5** ~~Implement `InProcessExecutionBackend` step loop~~ — **Cancelled** (in-process keeps whole-crew kickoff per framework F2.5; not required for K8s).
+- [x] **1.6** Adapter for `output_artifacts.py` to consume `StepResult` / `result.json` — shipped in framework **F3**.
 - [x] **1.7** Unit tests: inject logic, store round-trip, materializer from default workflow YAML.
 
-**Exit criteria:** `--dynamic` run completes via `InProcessExecutionBackend` with identical stdout/artifacts to today (behind feature flag).
+**Exit criteria:** Distributed backends use `StepCoordinator` + run store; subprocess integration test passes. ✅
 
 ---
 
@@ -318,11 +337,11 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 - [x] **2.1** CLI: `--execute-step` loads JSON, builds one agent/task/crew, kickoff, writes `result.json` (`execute_step.py`).
 - [ ] **2.2** Worker writes stderr/stdout logs with `run_id` and `step_id` prefixes.
-- [ ] **2.3** Dockerfile: `orchestrator-worker` image (tool venv + config mounts).
-- [ ] **2.4** Local smoke test: coordinator calls worker via `subprocess` + shared temp dir (pre-K8s) — code in `subprocess_runner.py`; integration test pending.
+- [ ] **2.3** Dockerfile: `orchestrator-worker` image (tool venv + config mounts) — **required before K3 Job pods**.
+- [x] **2.4** Local smoke test: coordinator calls worker via subprocess + shared temp dir — `subprocess_runner.py` + `tests/test_backend_subprocess.py` (framework F4.3).
 - [x] **2.5** Document required Secrets → env mapping (same names as `.env.example`).
 
-**Exit criteria:** One step runs in an isolated subprocess/container with MCP tools (HTTP MCP at minimum).
+**Exit criteria:** Subprocess 2-step workflow passes integration test ✅; container image (2.3) remains for K3.
 
 ---
 
@@ -330,33 +349,47 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 
 **Standalone:** ❌ No — integration milestone only.
 
-**Depends on:** Phase 1 + Phase 2 (subprocess demo must work first).
+**Depends on:** Phase 1 ✅ + Phase 2 subprocess proof ✅ + worker image (2.3).
 
-**Companion plan:** Requires [[Dual-execution-framework]] Phases **F0–F3** complete. Implements framework **F5** (`KubernetesExecutionBackend`).
+**Companion plan:** Requires framework **F0–F4** complete ✅. Implements framework **F5** (`KubernetesExecutionBackend`).
 
 **Blocks:** Phase 4 E2E validation; most of Phase 5.
 
-**Objective:** Coordinator creates Jobs per step, waits for completion, handles retries.
+**Objective:** Coordinator creates Jobs per step, waits for completion, reads run store — same loop as `subprocess_runner.py`.
+
+**Shared runner pattern:**
+
+```
+subprocess_runner.py          kubernetes_runner.py
+        │                              │
+        └─ StepCoordinator.run_sequential
+        └─ build_step_specs + FileSystemRunStore
+        └─ spawn: subprocess.run       spawn: K8s Job (worker image, --execute-step)
+        └─ read result.json            read result.json (same path on PVC)
+```
 
 **Code touchpoints:**
 
-- `orchestration/backends/kubernetes.py` — framework plan F5 (this plan adds K8s client + Job templates)
-- `main.py` — already wired via `execution_backend_from_env()` (framework F3)
+- `orchestration/backends/kubernetes_runner.py` — **new** (mirror `subprocess_runner.py`)
+- `orchestration/backends/kubernetes.py` — delegate `execute_config` to runner (framework F5)
+- `orchestration/execution_dispatch.py` — **K3.0:** route `kubernetes` backend to `execute_config`
+- `main.py` — already wired via `execution_backend_from_env()` + `execute_workflow_from_config` (framework F3/F4)
 - `orchestration/orchestrator_session.py` — store pod names, exit codes, timing
 - `agentic-orchestration-web/server.mjs` — progress lines from coordinator (unchanged format)
 
 **Tasks:**
 
+- [ ] **3.0** Extend `execution_dispatch.py`: `kubernetes` backend (or `supports_distributed_steps` without subprocess flag) calls `execute_config`.
 - [ ] **3.1** K8s client (official Python client or lightweight wrapper).
-- [ ] **3.2** Job template: labels `run_id`, `step_id`, `agent_provider_id`; TTL after finish.
-- [ ] **3.3** Mount run store volume on coordinator + worker Jobs.
-- [ ] **3.4** Wire HF execution fallback: failed Job → parse stderr → rebuild config → new Job.
-- [ ] **3.5** Wire provider recovery: one retry per step on recoverable errors.
+- [ ] **3.2** Job template: labels `run_id`, `step_id`, `agent_provider_id`; TTL after finish; worker command `python main.py --execute-step /run/store/{step_id}-spec.json`.
+- [ ] **3.3** Mount run store **PVC** on coordinator + worker Jobs; reuse `FileSystemRunStore` at mount path (e.g. `/run/store`).
+- [ ] **3.4** _(post-K3-MVP)_ Per-step HF execution fallback: failed Job → parse error → rebuild config → new Job.
+- [ ] **3.5** _(post-K3-MVP)_ Per-step provider recovery via `recovery_hint` in `StepCoordinator`.
 - [ ] **3.6** Session JSON extension: `k8s_run: { jobs: [...] }` per crew run.
 - [ ] **3.7** Compose/K8s manifest for coordinator Deployment (see [[Infrastructure]]).
-- [ ] **3.8** Integration test on kind/minikube: 2-step dynamic plan.
+- [ ] **3.8** Integration test on kind/minikube: 2-step workflow (HTTP MCPs; mock or real LLM).
 
-**Exit criteria:** Full dynamic run on kind with HTTP MCPs; session records Job metadata; web UI shows `(progress)` lines.
+**K3 MVP exit criteria:** Full sequential run on kind with HTTP MCPs; `(progress)` lines; workflow-level HF fallback via existing `main` path. Per-step retry (3.4–3.5) not required for MVP.
 
 ---
 
@@ -545,9 +578,9 @@ Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider A
 
 | Phase | Tests |
 |-------|--------|
-| 1 | Unit: inject, store, step spec builder |
-| 2 | Container: single `--execute-step` with mock LLM or Ollama |
-| 3 | kind/minikube: 2-step plan, failure + HF fallback |
+| 1 | Unit: inject, store, step spec builder — ✅ shipped |
+| 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; container smoke when 2.3 lands |
+| 3 | kind/minikube: 2-step plan; workflow-level HF fallback |
 | 4 | Sidecar MCP smoke test |
 | 5 | Load + log correlation |
 
@@ -564,9 +597,12 @@ Record decisions here as the project proceeds.
 | 2025-06-26 | Adopt mini-Crew per pod (Option A) | Preserves MCP loop and provider code; matches current sequential usage |
 | 2025-06-26 | Coordinator owns step loop, not whole-crew kickoff | Aligns with existing planner-as-brain architecture |
 | 2025-06-26 | Phases 1 ‖ 2 parallel after Phase 0; Phase 3 requires both | Maximizes independent delivery; avoids K8s before local subprocess works |
-| 2025-06-26 | Split plans: [[Dual-execution-framework]] (code seam) + this page (K8s) | Framework F0–F3 before K8s Phase 3 |
-| | Run store v1: _TBD_ | |
-| | K8s Job vs Pod-only vs Argo Workflow: _TBD_ | Job recommended for built-in retry/TTL |
+| 2025-06-26 | Split plans: [[Dual-execution-framework]] (code seam) + this page (K8s) | Framework F0–F4 before K8s Phase 3 |
+| 2026-06-26 | Framework F4 complete — subprocess proves distributed contract | K3 is adapter swap, not replan |
+| 2026-06-26 | Run store v1: **PVC + `FileSystemRunStore`** | Reuse local/subprocess code; mount at `/run/store`; S3/Redis deferred |
+| 2026-06-26 | K3 MVP: workflow-level HF fallback only | Per-step Job retry (3.4–3.5) deferred; `main._run_dynamic_workflow_with_hf_fallback` already covers distributed runs |
+| 2026-06-26 | Phase 1.5 (`InProcessExecutionBackend` step loop) cancelled | In-process keeps whole-crew kickoff; K8s uses `StepCoordinator` only |
+| 2026-06-26 | K8s Job per step (recommended) | Isolation + TTL; matches sequential semantics and subprocess model |
 
 ---
 
@@ -580,23 +616,32 @@ Record decisions here as the project proceeds.
 
 ---
 
-## Suggested work order (when pairing)
+## Suggested work order (current — post-F4)
 
-### Linear default (one track at a time)
+### Next up (K3 track)
 
-**Framework plan ([[Dual-execution-framework]]):**
+1. **K0.6** — sign off MCP compatibility matrix (HTTP-only for K3 MVP).
+2. **K2.3** — `orchestrator-worker` Dockerfile (required for Job pods).
+3. **K3.0** — `execution_dispatch` routes `kubernetes` → `execute_config`.
+4. **K3.1–3.3** — `kubernetes_runner.py` + Job template + PVC mount.
+5. **K3.8** — kind/minikube 2-step integration test.
+6. **K3.6–3.7** — session metadata + coordinator Deployment manifest.
+7. **K4** — stdio MCP sidecars (after K3 MVP).
+8. **K3.4–3.5, K5** — per-step retry, warm pool, load tests (post-MVP).
 
-1. F0 + K0 — lock schemas (pair review).
-2. F1 — extract `CrewAIExecutionBackend` (zero behavior change).
-3. F2 + K1 — materializer, coordinator, run store.
-4. F3 — `main.py` backend wiring.
+### Completed (framework + K1/K2 overlap)
 
-**K8s plan (this page):**
+| Done | Item |
+|------|------|
+| ✅ | F0–F4 + K1 (materializer, coordinator, run store) |
+| ✅ | K2.1, K2.4, K2.5 (`--execute-step`, subprocess integration test) |
+| ✅ | F3 post-run adapters (K1.6) |
 
-5. K2 / F4 — worker CLI + subprocess demo.
-6. K3 / F5 — kind/minikube end-to-end.
-7. K4 — one stdio MCP sidecar.
-8. K5 — production hardening.
+### Linear default (historical — for reference)
+
+**Framework plan ([[Dual-execution-framework]]):** F0 → F1 → F2 → F3 → F4 ✅
+
+**K8s plan (this page):** K2.3 → K3 → K4 → K5
 
 ### Parallel schedule (two contributors or split focus)
 
@@ -630,16 +675,14 @@ gantt
 You do not need to complete all phases:
 
 - **Stop after Phase 1** — architecture improvement only; zero deployment change.
-- **Stop after Phase 2** — containerized workers on Compose/VM; no K8s skill required.
+- **Stop after Phase 2** — subprocess workers on bare metal ✅ **(F4)**; container image optional.
 - **Stop after Phase 3** — K8s execution with HTTP MCPs; defer stdio MCPs and warm pool.
 
 ---
 
 ## Wiki maintenance
 
-When implementation lands:
-
-- Update [[Infrastructure]] with K8s Deployment/Job manifests and networking.
-- Update [[Architecture]] execution diagram.
-- Update [[Configuration]] with new env vars.
-- Add checkbox progress to this page.
+- [x] Cross-check phase checkboxes after F4 subprocess smoke (this page updated 2026-06).
+- [ ] Update [[Infrastructure]] with K8s Deployment/Job manifests and networking (K3.7).
+- [ ] Update [[Architecture]] execution diagram for distributed backends.
+- [ ] Update [[Configuration]] with K8s env vars when K3 lands.
