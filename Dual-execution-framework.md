@@ -486,10 +486,10 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 
 - [x] **F3.1** Single entry: `backend.execute_built()` / `execute_config()` via factory.
 - [x] **F3.2** HF fallback + provider recovery remain in `CrewAIExecutionBackend` (not duplicated in `main.py`).
-- [ ] **F3.3** `output_artifacts.py` accepts `WorkflowExecutionResult` / `StepResult` (thin adapter) — still uses kickoff result text today.
-- [ ] **F3.4** Session updates unchanged; optional `execution_backend` field in session JSON.
+- [x] **F3.3** `output_artifacts.py` accepts `WorkflowExecutionResult` / `StepResult` (`extractable_text_from_*`, `offer_save_extracted_files_from_execution`).
+- [x] **F3.4** Session JSON records optional `last_execution_backend`; dynamic paths pass backend name on update.
 
-**Exit criteria:** `main.py` has no direct `crew.kickoff()` calls; post-run pipeline backend-agnostic. ✅ (kickoff path)
+**Exit criteria:** `main.py` has no direct `crew.kickoff()` calls; post-run pipeline backend-agnostic. ✅
 
 ---
 
