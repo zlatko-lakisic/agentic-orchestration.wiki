@@ -53,6 +53,22 @@ Related listings are **alternatives or complements** for the same *kind* of capa
 | `memory_knowledge_graph` | `stdio` | In-process knowledge graph memory tools. | `AGENTIC_MCP_MEMORY_MCP_ENABLED` (+ `npx` / Node) |
 | `filesystem_local` | `stdio` | Read/write under one allowed directory root. | `FILESYSTEM_MCP_ALLOWED_DIRECTORY` (absolute path) |
 
+## Kubernetes compatibility (K0.6)
+
+When `AGENTIC_EXECUTION_BACKEND=kubernetes`, worker pods cannot spawn local stdio MCP subprocesses unless a **sidecar** is configured (K4). Policy: [[Kubernetes-execution-upgrade#mcp-compatibility-matrix-k8s-mode]]; code allowlist: `orchestration/k8s_mcp_compat.py`.
+
+| `id` | K3 MVP (default) | Notes |
+|------|------------------|-------|
+| `search_brave` | ✅ | streamable_http |
+| `search_tavily` | ✅ | streamable_http |
+| `home_assistant` | ✅ | streamable_http |
+| `search_exa` | ❌ | stdio — K4 sidecar |
+| `fetch_url` | ❌ | stdio — K4 sidecar |
+| `filesystem_local` | ❌ | stdio — K4 PVC + sidecar |
+| `memory_knowledge_graph` | ❌ | stdio — K4 sidecar |
+
+Planner catalog filtering for K8s mode is **K4.3**; until then, avoid stdio MCPs in dynamic plans when targeting the kubernetes backend.
+
 ### Notes per id
 
 #### `home_assistant`

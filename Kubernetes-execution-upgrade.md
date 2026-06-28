@@ -258,7 +258,7 @@ Framework **F4** (subprocess backend) validated the distributed contract locally
 | **HF fallback / recovery** | **K3 MVP:** workflow-level only (already in `main`); per-step Job retry deferred post-MVP. |
 | **Phase 1.6** | Done in framework **F3** (`output_artifacts.py` adapters). |
 
-**Minimal path to K3:** K0 sign-off → K2.3 worker image → K3.0 dispatch → K3.1–3.3 Job + PVC → K3.8 kind test (HTTP MCPs only; K4 for stdio).
+**Minimal path to K3:** ~~K0 sign-off~~ ✅ → K2.3 worker image → K3.0 dispatch → K3.1–3.3 Job + PVC → K3.8 kind test (HTTP MCPs only; K4 for stdio).
 
 ---
 
@@ -279,9 +279,9 @@ Track progress by checking boxes as work completes. See [Phase dependencies and 
 - [x] **0.3** Run store v1: **PVC + `FileSystemRunStore`** at mounted path (S3/MinIO/Redis deferred).
 - [x] **0.4** Sign off `ExecutionBackend` protocol — shipped in framework **F0** ([[Dual-execution-framework#executionbackend-protocol]]).
 - [x] **0.5** Sign off env flag: `AGENTIC_EXECUTION_BACKEND=inprocess|subprocess|kubernetes` (default `inprocess`) — implemented in `orchestration/backends/factory.py`.
-- [ ] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)).
+- [x] **0.6** K8s MCP compatibility matrix signed off ([MCP matrix](#mcp-compatibility-matrix-k8s-mode)) — policy in `orchestration/k8s_mcp_compat.py`; planner wiring deferred to **K4.3**.
 
-**Exit criteria:** Blocking decisions closed for K3 (PVC store ✅); MCP matrix sign-off before planner filtering in K4.
+**Exit criteria:** Schema + contracts merged; Phase 0 complete ✅. K3 MVP uses HTTP-native MCPs only unless `AGENTIC_K8S_ALLOW_STDIO_MCPS=1` after K4 sidecars.
 
 ---
 
@@ -543,17 +543,31 @@ The protocol, factory, and three backend classes are specified in [[Dual-executi
 
 ## MCP compatibility matrix (K8s mode)
 
-| MCP id | Transport today | K8s v1 | K8s v2+ |
-|--------|-----------------|--------|---------|
+**Status:** ✅ **Signed off (K0.6, 2026-06-27)** — verified against shipped catalog in `config/mcp_providers/`. Code allowlist: `orchestration/k8s_mcp_compat.py`. Planner catalog filtering: **K4.3** (not K3 MVP).
+
+### Shipped catalog
+
+| MCP id | Transport today | K3 MVP | K8s v2+ (K4 sidecars) |
+|--------|-----------------|--------|------------------------|
 | `search_brave` | streamable_http | ✅ native | ✅ |
 | `search_tavily` | streamable_http | ✅ native | ✅ |
-| `search_exa` | stdio | ⚠️ sidecar | ✅ sidecar |
-| `fetch_url` | stdio | ⚠️ sidecar | ✅ sidecar or Deployment |
-| `filesystem_local` | stdio | ⚠️ PVC + sidecar | ✅ |
-| `memory_knowledge_graph` | stdio | ⚠️ sidecar | ✅ |
 | `home_assistant` | streamable_http | ✅ native | ✅ |
+| `search_exa` | stdio (`npx exa-mcp-server`) | ❌ excluded | ⚠️ sidecar |
+| `fetch_url` | stdio (`python -m mcp_server_fetch`) | ❌ excluded | ⚠️ sidecar or Deployment |
+| `filesystem_local` | stdio (`npx` filesystem server) | ❌ excluded | ⚠️ PVC + sidecar |
+| `memory_knowledge_graph` | stdio (`npx` memory server) | ❌ excluded | ⚠️ sidecar |
 
-**Planner rule (proposed):** In K8s mode, omit MCPs without a checked ✅ unless `AGENTIC_K8S_ALLOW_STDIO_MCPS=1` and sidecar template exists.
+**K3 MVP allowlist:** `search_brave`, `search_tavily`, `home_assistant` only.
+
+### Approved planner rule (implementation: K4.3)
+
+When `AGENTIC_EXECUTION_BACKEND=kubernetes`:
+
+1. **Default:** planner / materializer sees only **K3 MVP** MCP ids (`K8S_NATIVE_MCP_IDS` in code).
+2. **Opt-in stdio:** set `AGENTIC_K8S_ALLOW_STDIO_MCPS=1` only after a sidecar template exists for that MCP (K4).
+3. **Unknown ids** (extra catalog paths): excluded in K8s mode until explicitly classified in `k8s_mcp_compat.py` or documented.
+
+**No new YAML schema** — runtime policy only ([[Dual-execution-framework#shared-configuration-yaml-unchanged]]).
 
 ---
 
@@ -569,7 +583,7 @@ Add to `.env.example` when implementing:
 | `AGENTIC_K8S_WORKER_IMAGE` | — | Worker container image |
 | `AGENTIC_K8S_RUN_STORE_PVC` | — | PVC name for run handoffs |
 | `AGENTIC_K8S_JOB_TTL_SECONDS` | `3600` | Finished Job TTL |
-| `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | Allow stdio MCPs with sidecars |
+| `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | When `1`, allow stdio MCP ids in K8s mode (requires K4 sidecar). K3 MVP keeps this `0`. |
 | `AGENTIC_K8S_GPU_NODE_SELECTOR` | — | Optional JSON for GPU steps |
 
 Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider API keys) unchanged.
@@ -604,7 +618,7 @@ Record decisions here as the project proceeds.
 | 2026-06-26 | Run store v1: **PVC + `FileSystemRunStore`** | Reuse local/subprocess code; mount at `/run/store`; S3/Redis deferred |
 | 2026-06-26 | K3 MVP: workflow-level HF fallback only | Per-step Job retry (3.4–3.5) deferred; `main._run_dynamic_workflow_with_hf_fallback` already covers distributed runs |
 | 2026-06-26 | Phase 1.5 (`InProcessExecutionBackend` step loop) cancelled | In-process keeps whole-crew kickoff; K8s uses `StepCoordinator` only |
-| 2026-06-26 | K8s Job per step (recommended) | Isolation + TTL; matches sequential semantics and subprocess model |
+| 2026-06-27 | **K0.6 MCP matrix signed off** | K3 MVP: `search_brave`, `search_tavily`, `home_assistant`; stdio excluded until K4; policy in `k8s_mcp_compat.py` |
 
 ---
 
@@ -622,13 +636,13 @@ Record decisions here as the project proceeds.
 
 ### Next up (K3 track)
 
-1. **K0.6** — sign off MCP compatibility matrix (HTTP-only for K3 MVP).
+1. ~~**K0.6** — sign off MCP compatibility matrix~~ ✅ Done.
 2. **K2.3** — `orchestrator-worker` Dockerfile (required for Job pods).
 3. **K3.0** — `execution_dispatch` routes `kubernetes` → `execute_config`.
 4. **K3.1–3.3** — `kubernetes_runner.py` + Job template + PVC mount.
 5. **K3.8** — kind/minikube 2-step integration test.
 6. **K3.6–3.7** — session metadata + coordinator Deployment manifest.
-7. **K4** — stdio MCP sidecars (after K3 MVP).
+7. **K4** — stdio MCP sidecars + planner filter (K4.3 uses `k8s_mcp_compat.py`).
 8. **K3.4–3.5, K5** — per-step retry, warm pool, load tests (post-MVP).
 
 ### Completed (framework + K1/K2 overlap)
