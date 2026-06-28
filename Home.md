@@ -24,6 +24,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |
 | Environment variables (authoritative: `.env.example`) | [[Configuration]] |
 | Unit tests, GitHub Actions CI, test tiers | [[Testing-and-CI]] |
+| Versioning, changelog, GitHub Releases | [[Releases]] |
 | WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |
 | CLI flags and modes | [[CLI-reference]] |
 | Dependencies, upstream projects, licenses | [[Third-party-projects]] |
