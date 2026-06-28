@@ -1,0 +1,173 @@
+# Testing and CI
+
+How to run automated checks locally and on **GitHub** for **agentic-orchestration**. Designed to grow with [[Dual-execution-framework]] and [[Kubernetes-execution-upgrade]] without requiring API keys or a cluster for the default tier.
+
+**Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]]
+
+---
+
+## Quick
+
+| Tier | When | Needs API keys? | Runs in GitHub CI? |
+|------|------|-----------------|------------------|
+| **Unit** | Every commit / PR | No | ✅ Yes (default) |
+| **Import smoke** | Every commit / PR | No | ✅ Yes |
+| **Integration** | Manual / nightly (future) | Sometimes | ❌ Opt-in |
+| **Live LLM** | Local only unless secrets configured | Yes | ❌ Never by default |
+| **Backend parity** (F2.7 / dual framework) | After refactor lands | No for resolution tests | ✅ Planned |
+
+Default CI command excludes `integration` and `live_llm` markers (see `pytest.ini`).
+
+---
+
+## Local — before you commit
+
+From **`agentic-orchestration-tool/`**:
+
+```bash
+# One-time (or after dependency changes)
+pip install -r requirements.txt -r requirements-dev.txt
+
+# Same as CI
+pytest
+```
+
+Helpers:
+
+| Script | Platform |
+|--------|----------|
+| `scripts/run-tests.sh` | Linux / macOS / Git Bash |
+| `scripts/run-tests.ps1` | Windows PowerShell |
+
+Examples:
+
+```bash
+pytest -m unit                    # explicit unit tier
+pytest tests/test_config_loader.py # one file
+pytest -m integration           # include integration (when added)
+pytest -m "live_llm"            # real LLM calls — local only
+```
+
+---
+
+## GitHub Actions
+
+Workflow: **`.github/workflows/ci.yml`** (on push to `main`/`master` and on pull requests).
+
+| Job | What it does |
+|------|----------------|
+| **python-unit** | `pip install` + `pytest` (unit tier) |
+| **python-smoke-import** | Install runtime deps; import `orchestration.*` and `main` |
+
+No repository secrets required for default CI.
+
+---
+
+## Layout
+
+```
+agentic-orchestration-tool/
+├── pytest.ini              # markers, default -m filter
+├── requirements-dev.txt    # pytest
+├── tests/
+│   ├── conftest.py         # tool_root, config_dir fixtures
+│   ├── test_config_loader.py
+│   ├── test_catalog_loader.py
+│   ├── test_catalog_credentials.py
+│   ├── test_mcp_catalog.py
+│   ├── test_goal_format_hints.py
+│   └── test_provider_goal_match.py
+└── scripts/
+    ├── run-tests.sh
+    └── run-tests.ps1
+```
+
+Add new tests under `tests/`; keep fast pure logic in `@pytest.mark.unit`.
+
+---
+
+## Pytest markers (convention)
+
+| Marker | Use |
+|--------|-----|
+| `unit` | Pure functions, YAML load, catalog filter — **no network** |
+| `integration` | Subprocess worker, mini end-to-end without real LLM |
+| `live_llm` | Real OpenAI/Ollama/HF calls |
+| `backend_inprocess` | Full crew kickoff regression (future) |
+| `backend_subprocess` | Subprocess execution backend (framework F4) |
+| `backend_kubernetes` | kind/cluster (K8s plan K3) |
+
+Register new markers in `pytest.ini` when adding tiers.
+
+---
+
+## Roadmap — tests for dual execution framework
+
+Align with [[Dual-execution-framework]] guardrails and phases.
+
+### Now (shipped)
+
+- [x] pytest + CI scaffold
+- [x] Unit tests: config load, catalog credentials, MCP env substitution, planner guardrails
+- [x] Import smoke job
+
+### Framework F1 — CrewAI backend extract
+
+- [ ] **T-F1** `run_built_workflow` / backend factory smoke with mocked kickoff
+- [ ] **T-F1** Regression: `AGENTIC_EXECUTION_BACKEND=inprocess` golden path (mocked LLM)
+
+### Framework F2 — Step spec + coordinator
+
+- [ ] **T-F2** `build_step_specs()` from fixture `WorkflowConfig`
+- [ ] **T-F2** `prepare_step_description()` inject / cap chars
+- [ ] **T-F2** Run store round-trip
+- [ ] **T-F2.7 / G4** Same workflow YAML → identical step specs for `inprocess` vs `subprocess` resolution (no LLM)
+
+### Framework F4 — Subprocess backend
+
+- [ ] **T-F4** `@pytest.mark.integration` two-step subprocess run (mock worker or stub LLM)
+- [ ] Optional nightly workflow job for integration tier
+
+### K8s plan K3+
+
+- [ ] **T-K3** `@pytest.mark.backend_kubernetes` — run only on kind in CI or manual workflow
+- [ ] Document `workflow_dispatch` for optional cluster CI (future)
+
+---
+
+## Optional: pre-commit (local)
+
+Not required for GitHub CI. To run unit tests before every local commit:
+
+```bash
+pip install pre-commit
+# .pre-commit-config.yaml (future): pytest -m unit from agentic-orchestration-tool
+```
+
+Defer until the team wants local hooks; **GitHub Actions is the shared gate**.
+
+---
+
+## Optional: live LLM CI job
+
+If you add GitHub secrets (`OPENAI_API_KEY`, etc.), a **separate workflow** can run `@pytest.mark.live_llm` on schedule or `workflow_dispatch`. Keep it **opt-in** so forks and PRs from contributors do not fail on missing keys.
+
+---
+
+## Adding a new unit test (checklist)
+
+1. Prefer testing **pure orchestration** code (no `crew.kickoff()`).
+2. Mark with `@pytest.mark.unit`.
+3. Use `tool_root` / `config_dir` fixtures from `conftest.py`.
+4. Avoid real network; use `monkeypatch` for env vars.
+5. Run `pytest` locally before push.
+
+---
+
+## Wiki maintenance
+
+When adding backend tests, update:
+
+- This page — marker table and roadmap checkboxes
+- [[Dual-execution-framework]] — guardrail **G4** / **F2.7**
+- [[Kubernetes-execution-upgrade]] — testing strategy table

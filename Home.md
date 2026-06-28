@@ -23,6 +23,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
 | Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |
 | Environment variables (authoritative: `.env.example`) | [[Configuration]] |
+| Unit tests, GitHub Actions CI, test tiers | [[Testing-and-CI]] |
 | WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |
 | CLI flags and modes | [[CLI-reference]] |
 | Dependencies, upstream projects, licenses | [[Third-party-projects]] |

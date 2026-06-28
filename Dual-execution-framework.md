@@ -141,6 +141,7 @@ If scheduling metadata is ever added to agent provider YAML (e.g. `min_vram_gb` 
 - [ ] **G3** Worker `--execute-step` uses `agent_provider_from_dict()` on spec payload shaped like current catalog entries.
 - [ ] **G4** Regression tests: same workflow YAML file runs under `inprocess` and `subprocess` with identical provider/MCP resolution.
 - [ ] **G5** Wiki/catalog docs ([[Agent-provider-catalog]], [[MCP-providers]]) stay single source of truth; backends do not get separate catalog pages.
+- [ ] **G6** New execution-backend behavior covered by [[Testing-and-CI]] markers (`backend_inprocess`, `backend_subprocess`, `backend_kubernetes`); **G4** enforced by pytest.
 
 ---
 
@@ -513,8 +514,8 @@ Track gaps when testing non-default backends.
 
 | Phase | Tests |
 |-------|--------|
-| F0 | Type/import smoke |
-| F1 | Full regression suite, `inprocess` only |
+| F0 | Type/import smoke | See [[Testing-and-CI]] |
+| F1 | Full regression suite, `inprocess` only | CI unit + import jobs |
 | F2 | Unit: materializer, coordinator, inject |
 | F3 | Integration: dynamic + static via factory |
 | F4 | Subprocess 2-step e2e |
