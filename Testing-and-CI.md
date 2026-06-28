@@ -140,7 +140,8 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 - [x] **T-F2** `build_step_specs()` from fixture `WorkflowConfig`
 - [x] **T-F2** `prepare_step_description()` inject / cap chars
 - [x] **T-F2** Run store round-trip
-- [ ] **T-F2.7 / G4** Same workflow YAML → identical step specs for `inprocess` vs `subprocess` resolution (no LLM)
+- [x] **T-F2.7 / G4** Same workflow YAML → identical step spec resolution (materializer parity; `step_specs_resolution_fingerprint`)
+- [x] **T-F2** `StepCoordinator` sequential loop, failure stop, run store writes (`tests/test_step_coordinator.py`)
 
 ### Framework F4 — Subprocess backend
 

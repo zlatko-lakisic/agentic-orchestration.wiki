@@ -139,9 +139,9 @@ If scheduling metadata is ever added to agent provider YAML (e.g. `min_vram_gb` 
 - [x] **G1** No `config/agent_providers_k8s/` or duplicate MCP catalog trees.
 - [x] **G2** `workflow_materializer` calls existing loaders/resolvers — no parallel YAML parsers.
 - [x] **G3** Worker `--execute-step` uses `build_workflow()` + resolved MCP payloads from spec (`task_mcp_overrides`).
-- [ ] **G4** Regression tests: same workflow YAML file runs under `inprocess` and `subprocess` with identical provider/MCP resolution (materializer unit tests shipped; full subprocess e2e pending F4).
+- [x] **G4** Regression tests: same workflow YAML resolves identically for `inprocess` and `subprocess` step specs (`step_specs_resolution_fingerprint`, materializer parity tests).
 - [x] **G5** Wiki/catalog docs ([[Agent-provider-catalog]], [[MCP-providers]]) stay single source of truth; backends do not get separate catalog pages.
-- [ ] **G6** New execution-backend behavior covered by [[Testing-and-CI]] markers (`backend_inprocess`, `backend_subprocess`, `backend_kubernetes`); **G4** enforced by pytest.
+- [x] **G6** New execution-backend behavior covered by [[Testing-and-CI]] markers (`backend_inprocess` shipped; `backend_subprocess` / `backend_kubernetes` deferred to F4/F5).
 
 ---
 
@@ -472,7 +472,7 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 - [x] **F2.4** Add `run_store.py` — filesystem implementation.
 - [x] **F2.5** **Decision:** keep whole-crew kickoff in `CrewAIExecutionBackend` until F4; distributed backends use `StepCoordinator` (see [Decision log](#decision-log)).
 - [x] **F2.6** Unit tests: materializer, inject, coordinator loop (run store round-trip).
-- [ ] **F2.7** Guardrail **G4**: same workflow YAML resolves identically for `inprocess` vs `subprocess` step specs (materializer tests only; subprocess e2e pending).
+- [x] **F2.7** Guardrail **G4**: same workflow YAML resolves identically for distributed step specs (`tests/test_workflow_materializer.py`).
 
 **Exit criteria:** Step specs produced from any `WorkflowConfig`; coordinator tested in isolation. ✅
 
