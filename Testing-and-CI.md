@@ -1,6 +1,6 @@
 # Testing and CI
 
-How to run automated checks locally and on **GitHub** for **agentic-orchestration**. Designed to grow with [[Dual-execution-framework]] and [[Kubernetes-execution-upgrade]] without requiring API keys or a cluster for the default tier.
+How to run automated checks locally and on **GitHub** or **GitLab** for **agentic-orchestration**. Designed to grow with [[Dual-execution-framework]] and [[Kubernetes-execution-upgrade]] without requiring API keys or a cluster for the default tier.
 
 **Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]]
 
@@ -8,10 +8,10 @@ How to run automated checks locally and on **GitHub** for **agentic-orchestratio
 
 ## Quick
 
-| Tier | When | Needs API keys? | Runs in GitHub CI? |
-|------|------|-----------------|------------------|
-| **Unit** | Every commit / PR | No | ✅ Yes (default) |
-| **Import smoke** | Every commit / PR | No | ✅ Yes |
+| Tier | When | Needs API keys? | Runs in CI? |
+|------|------|-----------------|-------------|
+| **Unit** | Every commit / MR | No | ✅ Yes (default) |
+| **Import smoke** | Every commit / MR | No | ✅ Yes |
 | **Integration** | Manual / nightly (future) | Sometimes | ❌ Opt-in |
 | **Live LLM** | Local only unless secrets configured | Yes | ❌ Never by default |
 | **Backend parity** (F2.7 / dual framework) | After refactor lands | No for resolution tests | ✅ Planned |
@@ -60,6 +60,25 @@ Workflow: **`.github/workflows/ci.yml`** (on push to `main`/`master` and on pull
 | **python-smoke-import** | Install runtime deps; import `orchestration.*` and `main` |
 
 No repository secrets required for default CI.
+
+---
+
+## GitLab CI
+
+Pipeline: **`.gitlab-ci.yml`** at the monorepo root (runs on merge requests and on pushes to the default branch, `main`, or `master`).
+
+| Job | What it does |
+|------|----------------|
+| **unit-tests** | `pip install -r requirements-test.txt` + `pytest` |
+| **import-smoke** | Install full `requirements.txt`; import `orchestration.*` and `main` |
+
+**Enable:** push `.gitlab-ci.yml` to your GitLab project — GitLab picks it up automatically when CI/CD is enabled (**Settings → General → Visibility** and **Build → Pipelines**).
+
+**Runners:** uses shared GitLab.com runners (`python:3.12-slim`) by default. For self-hosted GitLab, ensure a runner with Docker executor is available.
+
+**Merge requests:** pipelines run on MR open/update; enable **Pipelines must succeed** under **Settings → Merge requests** if you want tests to block merges.
+
+No CI variables or secrets required for the default jobs.
 
 ---
 
