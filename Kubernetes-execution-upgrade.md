@@ -2,7 +2,7 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** **K3 MVP implemented** (Job runner + dispatch + mocked integration tests). Cluster e2e on kind is manual. K4–K5 unchanged.
+**Status:** **K3 MVP implemented** (Job runner + dispatch + mocked integration tests + **kind CI e2e**). K4–K5 unchanged.
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
@@ -388,9 +388,9 @@ subprocess_runner.py          kubernetes_runner.py
 - [ ] **3.5** _(post-K3-MVP)_ Per-step provider recovery via `recovery_hint` in `StepCoordinator`.
 - [x] **3.6** Workflow result records `k8s_jobs` metadata per step Job (`WorkflowExecutionResult.k8s_jobs`); session wiring deferred.
 - [x] **3.7** Sample manifests: `deploy/k8s/run-store-pvc.yaml`, `worker-job.example.yaml` (coordinator Deployment deferred).
-- [x] **3.8** Integration test: 2-step workflow with mocked Jobs (`tests/test_backend_kubernetes.py`); kind/minikube e2e manual/opt-in.
+- [x] **3.8** Integration test: mocked Jobs (`tests/test_backend_kubernetes.py`) + live kind e2e in CI (`tests/test_kind_kubernetes_e2e.py`, stub worker).
 
-**K3 MVP exit criteria:** Code path complete ✅; validated with mocked Jobs in CI. **Cluster e2e** (real kind + HTTP MCPs) is manual until a `workflow_dispatch` job is added.
+**K3 MVP exit criteria:** Code path complete ✅; **kind cluster e2e in CI** (stub worker, no LLM). Manual kind + real worker image for LLM validation optional.
 
 ---
 

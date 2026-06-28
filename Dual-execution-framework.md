@@ -524,9 +524,9 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 
 - [x] **F5.0** Extend `execution_dispatch.py` so `kubernetes` backend routes to `execute_config`.
 - [x] **F5.2** Implement `kubernetes_runner.py` + `kubernetes_jobs.py` (Job spawn/wait/read).
-- [ ] **F5.3** Feature parity matrix vs in-process — cluster e2e on kind (K3 MVP code ✅; live cluster pending).
+- [x] **F5.3** Feature parity matrix vs in-process — kind e2e in CI (`scripts/k8s-kind-e2e.sh`, stub worker; live LLM optional manual).
 
-**Exit criteria:** `AGENTIC_EXECUTION_BACKEND=kubernetes` runs on kind/minikube — **code complete**; cluster validation manual.
+**Exit criteria:** `AGENTIC_EXECUTION_BACKEND=kubernetes` runs on kind — **CI validated** (stub worker); live LLM manual on Windows via `k8s-kind-up.ps1`.
 
 ---
 
@@ -536,8 +536,8 @@ Track gaps when testing non-default backends.
 
 | Capability | CrewAI in-process | Subprocess | Kubernetes |
 |------------|-------------------|------------|------------|
-| Static workflows | ✅ today | ✅ (workers opt-in) | ✅ mocked Jobs / kind manual |
-| `--dynamic` | ✅ today | ✅ (workers opt-in) | ✅ mocked Jobs / kind manual |
+| Static workflows | ✅ today | ✅ (workers opt-in) | ✅ kind CI (stub) + manual LLM |
+| `--dynamic` | ✅ today | ✅ (workers opt-in) | ✅ mocked Jobs + kind CI (stub) |
 | `--dynamic-iterative` | ✅ today | TBD | TBD |
 | Stdio MCPs | ✅ | ✅ | K4 sidecars |
 | HF execution fallback | ✅ workflow-level | ✅ workflow-level | ✅ workflow-level (K3 MVP) |
@@ -556,7 +556,7 @@ Track gaps when testing non-default backends.
 | F2 | Unit: materializer, coordinator, inject, run store | ✅ shipped |
 | F3 | Integration: dynamic + static via factory | ✅ post-run adapters + dispatch |
 | F4 | Subprocess 2-step e2e | ✅ `backend_subprocess` |
-| F5 | kind/minikube (with K8s plan) | pending |
+| F5 | kind/minikube (with K8s plan) | ✅ CI stub e2e |
 
 **Regression bar:** After every phase, `AGENTIC_EXECUTION_BACKEND=inprocess` must match pre-refactor behavior.
 
