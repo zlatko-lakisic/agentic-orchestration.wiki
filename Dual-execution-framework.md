@@ -2,7 +2,7 @@
 
 Living document for refactoring **Agentic Orchestration** so workflow **execution** is pluggable: **CrewAI in-process** remains the default, with optional backends for **subprocess workers** and **Kubernetes Jobs**.
 
-**Status:** **F0–F3 implemented** (in-process default unchanged). **F4 partial** (subprocess backend + `--execute-step` worker; enable with `AGENTIC_SUBPROCESS_WORKERS=1`). **F5 stub** (`KubernetesExecutionBackend` raises until K8s plan Phase 3).
+**Status:** **F0–F4 implemented** (in-process default unchanged). Subprocess workers are **opt-in** via `AGENTIC_SUBPROCESS_WORKERS=1` with `AGENTIC_EXECUTION_BACKEND=subprocess`. **F5 stub** (`KubernetesExecutionBackend` raises until K8s plan Phase 3).
 
 **Companion plan:** [[Kubernetes-execution-upgrade]] — distributed workers, cluster manifests, MCP sidecars, and K8s-specific ops. This page owns the **code seam**; the K8s page owns **cluster delivery**.
 
@@ -141,7 +141,7 @@ If scheduling metadata is ever added to agent provider YAML (e.g. `min_vram_gb` 
 - [x] **G3** Worker `--execute-step` uses `build_workflow()` + resolved MCP payloads from spec (`task_mcp_overrides`).
 - [x] **G4** Regression tests: same workflow YAML resolves identically for `inprocess` and `subprocess` step specs (`step_specs_resolution_fingerprint`, materializer parity tests).
 - [x] **G5** Wiki/catalog docs ([[Agent-provider-catalog]], [[MCP-providers]]) stay single source of truth; backends do not get separate catalog pages.
-- [x] **G6** New execution-backend behavior covered by [[Testing-and-CI]] markers (`backend_inprocess` shipped; `backend_subprocess` / `backend_kubernetes` deferred to F4/F5).
+- [x] **G6** New execution-backend behavior covered by [[Testing-and-CI]] markers (`backend_inprocess` + `backend_subprocess` shipped; `backend_kubernetes` deferred to F5).
 
 ---
 
@@ -174,8 +174,9 @@ WorkflowConfig
 | `orchestration/step_coordinator.py` | Sequential step loop (subprocess/K8s) |
 | `orchestration/run_store.py` | Filesystem `{run_id}/{step_id}/result.json` |
 | `orchestration/execute_step.py` | Worker: one step from spec JSON |
+| `orchestration/execution_dispatch.py` | Routes config → distributed `execute_config` or in-process `execute_built` (F4) |
 | `orchestration/runner.py` | Still builds Crew + Agents + Tasks for in-process path |
-| `main.py` `run_built_workflow()` | Thin wrapper → backend factory |
+| `main.py` `execute_workflow_from_config()` | CLI/static/dynamic entry → `execute_workflow_config_resolved` |
 
 **Already framework-agnostic:** planner, catalogs, sessions, KB, learning, web UI spawn.
 
@@ -249,6 +250,7 @@ agentic-orchestration-tool/orchestration/
 │   ├── crewai.py            # CrewAIExecutionBackend (current kickoff path)
 │   ├── subprocess.py        # SubprocessExecutionBackend
 │   └── kubernetes.py        # KubernetesExecutionBackend (thin; details in K8s plan)
+├── execution_dispatch.py    # execute_workflow_config_resolved (F4 CLI routing)
 ├── step_coordinator.py      # Sequential loop, inject prior output, shared lifecycle hooks
 ├── workflow_materializer.py # WorkflowConfig → list[StepSpec]; MCP resolution
 ├── run_store.py             # Abstract store + filesystem impl
@@ -259,9 +261,10 @@ agentic-orchestration-tool/orchestration/
 `main.py` changes:
 
 ```python
-backend = execution_backend_from_env()
 options = run_options_from_legacy(...)
-result = backend.execute_built(built, options=options)   # or execute_config(config, ...)
+result = execute_workflow_config_resolved(config, options=options)
+# subprocess + AGENTIC_SUBPROCESS_WORKERS=1 → backend.execute_config (StepCoordinator)
+# otherwise → build_workflow + backend.execute_built
 # existing post-run unchanged
 ```
 
@@ -503,12 +506,13 @@ Track progress by checking boxes. Phases prefixed **F** belong to this plan only
 
 - [x] **F4.1** Implement `SubprocessExecutionBackend` using `StepCoordinator` + run store (`subprocess_runner.py`).
 - [x] **F4.2** Spawn `python main.py --execute-step` (CLI + `execute_step.py` worker).
-- [ ] **F4.3** Integration test: 2-step workflow via subprocess backend locally.
+- [x] **F4.3** Integration test: 2-step workflow via subprocess backend locally (`tests/test_backend_subprocess.py`, mocked worker).
 - [x] **F4.4** `AGENTIC_EXECUTION_BACKEND=subprocess` documented (`.env.example`, [[Configuration]]).
+- [x] **F4.5** CLI/static/dynamic paths route through `execute_workflow_config_resolved` when subprocess workers enabled (`execution_dispatch.py`).
 
-**Note:** Subprocess workers are **opt-in** via `AGENTIC_SUBPROCESS_WORKERS=1`. Without it, the subprocess backend falls back to in-process CrewAI (safe default).
+**Note:** Subprocess workers are **opt-in** via `AGENTIC_SUBPROCESS_WORKERS=1`. Without it, the subprocess backend falls back to in-process CrewAI (safe default). With workers enabled, normal CLI (`run_workflow`, `--dynamic`, etc.) uses distributed step execution — not only direct `execute_config` calls.
 
-**Exit criteria:** Full dynamic run via subprocess without cluster; proves distributed contract.
+**Exit criteria:** Full dynamic run via subprocess without cluster; proves distributed contract. ✅
 
 ---
 
@@ -532,14 +536,14 @@ Track gaps when testing non-default backends.
 
 | Capability | CrewAI in-process | Subprocess | Kubernetes |
 |------------|-------------------|------------|------------|
-| Static workflows | ✅ today | F4 (workers opt-in) | K3 |
-| `--dynamic` | ✅ today | F4 (workers opt-in) | K3 |
+| Static workflows | ✅ today | ✅ (workers opt-in) | K3 |
+| `--dynamic` | ✅ today | ✅ (workers opt-in) | K3 |
 | `--dynamic-iterative` | ✅ today | TBD | TBD |
 | Stdio MCPs | ✅ | ✅ | K4 sidecars |
-| HF execution fallback | ✅ today | F4 | K3 |
-| Provider recovery | ✅ today | F4 | K3 |
-| Web UI progress lines | ✅ today | F4 | K3 |
-| Session / KB / learning | ✅ today | F4 | K3 |
+| HF execution fallback | ✅ today | ✅ | K3 |
+| Provider recovery | ✅ today | ✅ | K3 |
+| Web UI progress lines | ✅ today | ✅ | K3 |
+| Session / KB / learning | ✅ today | ✅ | K3 |
 
 ---
 
@@ -551,7 +555,7 @@ Track gaps when testing non-default backends.
 | F1 | Full regression suite, `inprocess` only | CI unit + import jobs |
 | F2 | Unit: materializer, coordinator, inject, run store | ✅ shipped |
 | F3 | Integration: dynamic + static via factory | pending |
-| F4 | Subprocess 2-step e2e | pending |
+| F4 | Subprocess 2-step e2e | ✅ `backend_subprocess` |
 | F5 | kind/minikube (with K8s plan) | pending |
 
 **Regression bar:** After every phase, `AGENTIC_EXECUTION_BACKEND=inprocess` must match pre-refactor behavior.
