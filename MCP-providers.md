@@ -64,7 +64,7 @@ When `AGENTIC_EXECUTION_BACKEND=kubernetes`, stdio MCPs need an explicit K8s pat
 | `home_assistant` | ✅ | streamable_http |
 | `search_exa` | ❌ | stdio — K4 sidecar or gateway |
 | `fetch_url` | ✅ (with worker stdio) | Default: `AGENTIC_K8S_WORKER_STDIO_MCPS=fetch_url` + `mcp-server-fetch` in worker image |
-| `filesystem_local` | ❌ | stdio — K4 PVC + sidecar |
+| `filesystem_local` | ✅ (with worker stdio + PVC) | `AGENTIC_K8S_WORKER_STDIO_MCPS=filesystem_local` + `FILESYSTEM_MCP_ALLOWED_DIRECTORY=/run/store/mcp-fs-workspace`; seed `mcp-fs-workspace/` on PVC |
 | `memory_knowledge_graph` | ❌ | stdio — K4 sidecar |
 
 Planner catalog filtering for K8s mode is **K4.3**; until then, avoid stdio MCPs in dynamic plans when targeting the kubernetes backend.
@@ -103,7 +103,8 @@ Planner catalog filtering for K8s mode is **K4.3**; until then, avoid stdio MCPs
 
 #### `filesystem_local`
 
-- Set `FILESYSTEM_MCP_ALLOWED_DIRECTORY` to an **absolute** path. The model’s file tools are scoped to that root only.
+- Set `FILESYSTEM_MCP_ALLOWED_DIRECTORY` to an **absolute** path. The model's file tools are scoped to that root only.
+- **Kubernetes:** use `/run/store/mcp-fs-workspace` on the run-store PVC (`AGENTIC_K8S_MCP_FILESYSTEM_DIR`). Worker image includes Node.js for `npx @modelcontextprotocol/server-filesystem`. Set `AGENTIC_K8S_WORKER_STDIO_MCPS=filesystem_local`. Smoke: `config/workflows/workflow_filesystem_smoke.yaml`.
 
 ## Adding a new MCP
 

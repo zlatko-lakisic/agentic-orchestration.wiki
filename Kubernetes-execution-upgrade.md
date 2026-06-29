@@ -554,7 +554,7 @@ The protocol, factory, and three backend classes are specified in [[Dual-executi
 | `home_assistant` | streamable_http | ✅ native | ✅ |
 | `search_exa` | stdio (`npx exa-mcp-server`) | ❌ excluded | ⚠️ sidecar |
 | `fetch_url` | stdio (`python -m mcp_server_fetch`) | ❌ excluded | ✅ **worker stdio** (default) or cluster gateway / sidecar |
-| `filesystem_local` | stdio (`npx` filesystem server) | ❌ excluded | ⚠️ PVC + sidecar |
+| `filesystem_local` | stdio (`npx` filesystem server) | ❌ excluded | ✅ **worker stdio** + PVC subdir (default) or sidecar/gateway |
 | `memory_knowledge_graph` | stdio (`npx` memory server) | ❌ excluded | ⚠️ sidecar |
 
 **K3 MVP allowlist:** `search_brave`, `search_tavily`, `home_assistant` only.
