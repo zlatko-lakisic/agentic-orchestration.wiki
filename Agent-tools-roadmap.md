@@ -412,6 +412,7 @@ None of the above gives agents mid-run `generate_image` / `write_file` tools fro
 ## See also
 
 - [[MCP-providers]] — external tool integrations (complementary catalog)
+- [[Agent-skills-roadmap]] — procedural knowledge catalog (complementary; skills reference tools in prose)
 - [[Agent-societies-roadmap]] — future society tools (`society_post`, in-process `delegate_task`) may use the same catalog pattern
 - [[Kubernetes-execution-upgrade]] — worker `StepSpec` contract extended in Phase 5 here
 - Tool README (when implemented): `agentic-orchestration-tool/README.md` § Agent tools catalog
