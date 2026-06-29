@@ -2,7 +2,7 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** **K3 MVP + K4 + K5 (except 5.5)** implemented.
+**Status:** **K3 MVP + K4 + K5** implemented.
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
@@ -430,7 +430,7 @@ subprocess_runner.py          kubernetes_runner.py
 - [x] **5.2** Centralized logging contract (`deploy/k8s/LOGGING.md`, `AGENTIC_LOG_FORMAT=json`).
 - [x] **5.3** Pin CrewAI in worker image; document upgrade runbook (`crewai==1.12.2`, `docker/CREWAI_UPGRADE.md`).
 - [x] **5.4** Load test: `scripts/k8s-load-test.ps1` / `.sh` (N concurrent runs, p50/p95).
-- [ ] **5.5** Future: delegation RPC (coordinator spawns child Job on worker request) — only if product needs it.
+- [x] **5.5** Delegation RPC: worker `k8s_delegate_task` tool + `delegation-broker` Deployment spawns child Jobs (`kubernetes_delegation.py`).
 
 ---
 
@@ -595,6 +595,8 @@ Add to `.env.example` when implementing:
 | `AGENTIC_K8S_GPU_PROVIDER_IDS` | — | Comma-separated provider ids that trigger GPU nodeSelector |
 | `AGENTIC_K8S_ENV_SECRET` | — | Secret name for worker/coordinator env (`agentic-orchestrator-env`) |
 | `AGENTIC_K8S_WARM_POOL_ENABLED` | `0` | When `1`, dispatch steps without sidecars via PVC queue (`deploy/k8s/warm-pool.yaml`) |
+| `AGENTIC_K8S_DELEGATION_ENABLED` | `0` | When `1`, workers get `k8s_delegate_task` tool; requires `delegation-broker` Deployment |
+| `AGENTIC_K8S_DELEGATION_TIMEOUT_SECONDS` | `3600` | Worker wait for delegation broker response |
 | `AGENTIC_LOG_FORMAT` | `text` | `json` for structured logs (K5.2 — Loki/Datadog) |
 
 Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider API keys) unchanged.
