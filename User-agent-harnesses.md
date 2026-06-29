@@ -2,7 +2,7 @@
 
 Living document for **user-developed harness packs**: scenario libraries teams maintain **separately** from the core repo to verify that specific [[Agent-provider-catalog]] entries behave correctly **in their deployment** — domain prompts, fixtures, rubrics, and optional MCP pairings.
 
-**Status:** **Not started** — design and phased implementation plan only (2026-06).
+**Status:** **Shipped in v1.5.0** (2026-06-29).
 
 **Distinct from:** [[Agent-harness-roadmap]] (platform-owned catalog health checks and CI tiers). User harnesses answer *“does our use of this agent meet our bar?”*; the platform harness answers *“is this catalog entry alive in this environment?”*
 
@@ -173,7 +173,7 @@ Mirror extra catalog env vars:
 
 ---
 
-## CLI (planned)
+## CLI
 
 ```bash
 # All scenarios for one catalog agent
@@ -181,7 +181,7 @@ python main.py --harness-dir ./my-deployment/harnesses \
   --harness-agent gpt_research
 
 # Every pack under the harness dir(s)
-python main.py --harness-dir ./harnesses --harness-run-all
+python main.py --harness-dir ./harnesses --user-harness-run-all
 
 # JSON report for your CI
 python main.py --harness-dir ./harnesses --harness-agent gpt_research --harness-json
@@ -244,7 +244,7 @@ Batch summary: pass/fail/skip counts per agent, per scenario, exit code non-zero
 | **Model swap** | Re-run `ollama_llama3` pack after switching to `ollama_qwen3` |
 | **Custom provider YAML** | Extra catalog dir overrides `backstory`; scenarios prove behavior unchanged |
 | **Agent + MCP combo** | Manifest sets `mcp_providers: [search_brave]`; scenarios require grounded citations |
-| **Release gate** | CI job runs `--harness-run-all` on credentialed agents before deploy |
+| **Release gate** | CI job runs `--user-harness-run-all` on credentialed agents before deploy |
 | **Compliance audit** | Scenario pack + reports show what was tested and when |
 | **Vertical onboarding** | Ship `examples/verticals/<id>/harnesses/` as a template users fork |
 
@@ -263,32 +263,32 @@ Batch summary: pass/fail/skip counts per agent, per scenario, exit code non-zero
 
 ### Phase 1 — Contract + runner
 
-- [ ] Documented YAML schema (`harness.yaml`, `scenarios/*.yaml`)
-- [ ] `orchestration/user_agent_harness.py` — load, resolve agent, single-task run, assertions
-- [ ] CLI `--harness-dir`, `--harness-agent`, `--harness-run-all`, `--harness-json`
-- [ ] Env `AGENTIC_EXTRA_AGENT_HARNESS_DIRS`
-- [ ] Unit tests with mocked kickoff
-- [ ] `examples/verticals/healthcare/harnesses/gpt_research/` with 2–3 scenarios from existing README expected outputs
+- [x] Documented YAML schema (`harness.yaml`, `scenarios/*.yaml`)
+- [x] `orchestration/user_agent_harness.py` — load, resolve agent, single-task run, assertions
+- [x] CLI `--harness-dir`, `--harness-agent`, `--user-harness-run-all`, `--harness-json`
+- [x] Env `AGENTIC_EXTRA_AGENT_HARNESS_DIRS`
+- [x] Unit tests with mocked kickoff
+- [x] `examples/verticals/healthcare/harnesses/gpt_research/` with 2–3 scenarios from existing README expected outputs
 
 **Exit criteria:** `python main.py --example healthcare --harness-agent gpt_research` runs healthcare scenarios locally (with API keys).
 
 ### Phase 2 — Vertical integration + docs
 
-- [ ] `example_overlays.py` loads `harnesses/` under vertical root
-- [ ] [[CLI-reference]] flags; [[Configuration]] env table
-- [ ] `scripts/run-user-harness.ps1` / `.sh` helper
+- [x] `example_overlays.py` loads `harnesses/` under vertical root
+- [x] [[CLI-reference]] flags; [[Configuration]] env table
+- [x] `scripts/run-user-harness.ps1` / `.sh` helper
 
 ### Phase 3 — CI and reporting
 
-- [ ] `@pytest.mark.user_harness` for adopters’ packs in their repos
-- [ ] Batch report aggregation; `--harness-fail-fast`
-- [ ] Optional fixture injection (attachments / file context)
+- [x] `@pytest.mark.user_harness` for adopters’ packs in their repos
+- [x] Batch report aggregation; `--harness-fail-fast`
+- [x] Optional fixture injection (attachments / file context)
 
 ### Phase 4 — Advanced
 
 - [ ] Subprocess/K8s backend parity for worker-image regression
 - [ ] Scenario parameterization (`inputs:` block for matrix runs)
-- [ ] Optional feed of scenario pass rates into [[Sessions-learning-and-knowledge-base]] (separate from platform harness stats)
+- [ ] Optional feed of scenario pass rates into [[Sessions-learning-and-knowledge-base]] (separate from platform harness stats) — partial: `user_harness_stats` in learning store
 
 ---
 

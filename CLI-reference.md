@@ -85,6 +85,21 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 
 Env: `AGENTIC_HARNESS_TIER`, `AGENTIC_HARNESS_EVAL`, `AGENTIC_HARNESS_SKIP_SELFCONTAINED_INIT`, `AGENTIC_HARNESS_FEED_PLANNER`. See [[Agent-harness-roadmap]].
 
+## User agent harness (v1.5.0)
+
+| Flag | Meaning |
+|------|---------|
+| `--harness-dir PATH` | User harness root(s); subdirs with `harness.yaml` are packs. Repeatable. |
+| `--harness-agent ID` | Run all scenarios for one catalog agent (platform or user pack). |
+| `--user-harness-run-all` | Run every user harness pack under merged harness dirs. |
+| `--harness-json` | JSON report on stdout. |
+| `--harness-fail-fast` | Stop on first scenario failure. |
+| `--harness-backend NAME` | `inprocess` or `subprocess` (manifest `defaults.execution_backend` overrides). |
+
+With `--example healthcare`, vertical `harnesses/` is merged into discovery (no separate `--harness-dir` required).
+
+Env: `AGENTIC_EXTRA_AGENT_HARNESS_DIRS`, `AGENTIC_USER_HARNESS_RECORD_STATS`. See [[User-agent-harnesses]].
+
 ## Related
 
 - [[Workflows-and-router]]
