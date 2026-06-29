@@ -31,7 +31,7 @@ Today procedural knowledge is scattered across mechanisms that do not support �
 ```
 agentic-orchestration-tool/config/
 ├── agent_providers/    # WHO runs (LLM backend, role, goal)
-├── agent_skills/       # NEW — HOW (procedures, checklists, playbooks)
+├── agent_skills/       # Procedural skills — HOW ([[Agent-skills]])
 ├── mcp_providers/      # EXTERNAL tools via MCP protocol
 └── agent_tools/        # IN-PROCESS CrewAI tools (planned)
 ```
@@ -39,7 +39,7 @@ agentic-orchestration-tool/config/
 | Catalog | Runtime effect | Best for |
 |---------|----------------|----------|
 | `agent_providers` | CrewAI `Agent` identity | Model/backend selection, role semantics |
-| `agent_skills` (proposed) | Injected markdown into `Task.description` (or backstory) | Release process, PR review, schema-query playbooks |
+| `agent_skills` | Injected markdown into `Task.description` (or backstory) | Release process, PR review, schema-query playbooks |
 | `mcp_providers` | External MCP server connections | Community servers, search APIs, Home Assistant |
 | `agent_tools` (planned) | In-process `crewai.tools.BaseTool` | Artifacts, media, orchestrator sandbox |
 
@@ -333,18 +333,19 @@ Update [[CLI-reference]] and [[Configuration]] when implemented.
 
 ---
 
-## What you can do today (before this ships)
+## Shipped capabilities (summary)
 
-- **Procedural knowledge in one step:** bake instructions into `task.description` or agent `backstory` in workflow YAML — not dynamic or reusable across agents.
-- **Planner domain rules:** hardcoded blocks in `dynamic_planner.py` — not catalog-driven.
-- **Retrieval context:** KB snippets in planner prompt — not injected into CrewAI task descriptions.
-
-None of the above gives agents mid-run attachable, planner-selectable procedural skills from a YAML catalog.
+- YAML catalog under `config/agent_skills/` with credential and `required_files` gating
+- Static workflow + dynamic planner attachment (`skills`, `skill_ids`)
+- Task and backstory injection; combined MCP+skill learning fingerprints
+- Subprocess/K8s worker re-resolve from `StepSpec.skills`
+- Shipped skills: `echo_skill`, `release_process`, `pr_review`; smoke workflow `workflow_agent_skills_smoke.yaml`
 
 ---
 
 ## See also
 
+- [[Agent-skills]] — shipped catalog reference (inventory, env vars)
 - [[Agent-tools-roadmap]] — in-process callable tools (complementary catalog)
 - [[MCP-providers]] — external tool integrations
 - [[Sessions-learning-and-knowledge-base]] — KB and learning (planner context, not per-task skills)

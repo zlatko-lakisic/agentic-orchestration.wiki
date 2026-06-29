@@ -65,7 +65,7 @@ Under `agentic-orchestration-tool/orchestration/`:
 - **More agents:** add YAML under `config/agent_providers/` or `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (Python provider classes).
 - **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [[MCP-providers]] for shipped examples).
 - **In-process agent tools (planned):** YAML catalog under `config/agent_tools/` — file write/read, image/video generation, vision tools attached per task via `agent_tools` / planner `agent_tool_ids`. Design: [[Agent-tools-roadmap]].
-- **Agent skills:** YAML catalog under `config/agent_skills/` — release workflows, review checklists, domain playbooks attached per task via `skills` / planner `skill_ids`. Workers re-resolve skill ids from `StepSpec.paths.agent_skills_catalog`. Design: [[Agent-skills-roadmap]].
+- **Agent skills:** YAML catalog under `config/agent_skills/` — see [[Agent-skills]].
 - **Custom workflows:** add files under `config/workflows/`; optional `meta` for router inclusion.
 
-See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Agent-tools-roadmap]], [[Agent-skills-roadmap]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).
+See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Agent-tools-roadmap]], [[Agent-skills]], [[Agent-skills-roadmap]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).
