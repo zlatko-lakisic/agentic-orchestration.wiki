@@ -387,7 +387,7 @@ subprocess_runner.py          kubernetes_runner.py
 - [x] **3.4** Per-step HF execution fallback: failed Job → parse error → rebuild config → new Job (`step_recovery.py`, `StepCoordinator` retry).
 - [x] **3.5** Per-step provider recovery via `recovery_hint` in `StepCoordinator` (`provider_recovery` → `recover_from_workflow_error`).
 - [x] **3.6** Workflow result records `k8s_jobs` metadata per step Job (`WorkflowExecutionResult.k8s_jobs`); session wiring deferred.
-- [x] **3.7** Sample manifests: `deploy/k8s/run-store-pvc.yaml`, `worker-job.example.yaml` (coordinator Deployment deferred).
+- [x] **3.7** Coordinator Deployment + RBAC (`deploy/k8s/coordinator/`); sample worker Job (`worker-job.example.yaml`).
 - [x] **3.8** Integration test: mocked Jobs (`tests/test_backend_kubernetes.py`) + live kind e2e in CI (`tests/test_kind_kubernetes_e2e.py`, stub worker).
 
 **K3 MVP exit criteria:** Code path complete ✅; **kind cluster e2e in CI** (stub worker, no LLM). Manual kind + real worker image for LLM validation optional.
@@ -593,6 +593,7 @@ Add to `.env.example` when implementing:
 | `AGENTIC_K8S_WORKER_RESOURCES` | — | Optional JSON requests/limits for worker container |
 | `AGENTIC_K8S_GPU_NODE_SELECTOR` | — | Optional JSON nodeSelector when step provider is in `AGENTIC_K8S_GPU_PROVIDER_IDS` |
 | `AGENTIC_K8S_GPU_PROVIDER_IDS` | — | Comma-separated provider ids that trigger GPU nodeSelector |
+| `AGENTIC_K8S_ENV_SECRET` | — | Secret name for worker/coordinator env (`agentic-orchestrator-env`) |
 
 Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider API keys) unchanged.
 
@@ -707,6 +708,6 @@ You do not need to complete all phases:
 ## Wiki maintenance
 
 - [x] Cross-check phase checkboxes after F4 subprocess smoke (this page updated 2026-06).
-- [ ] Update [[Infrastructure]] with K8s Deployment/Job manifests and networking (K3.7).
+- [x] Update [[Infrastructure]] with K8s Deployment/Job manifests and networking (K3.7).
 - [ ] Update [[Architecture]] execution diagram for distributed backends.
 - [ ] Update [[Configuration]] with K8s env vars when K3 lands.
