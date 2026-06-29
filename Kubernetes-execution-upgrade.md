@@ -553,7 +553,7 @@ The protocol, factory, and three backend classes are specified in [[Dual-executi
 | `search_tavily` | streamable_http | ✅ native | ✅ |
 | `home_assistant` | streamable_http | ✅ native | ✅ |
 | `search_exa` | stdio (`npx exa-mcp-server`) | ❌ excluded | ⚠️ sidecar |
-| `fetch_url` | stdio (`python -m mcp_server_fetch`) | ❌ excluded | ⚠️ sidecar or Deployment |
+| `fetch_url` | stdio (`python -m mcp_server_fetch`) | ❌ excluded | ✅ **worker stdio** (default) or cluster gateway / sidecar |
 | `filesystem_local` | stdio (`npx` filesystem server) | ❌ excluded | ⚠️ PVC + sidecar |
 | `memory_knowledge_graph` | stdio (`npx` memory server) | ❌ excluded | ⚠️ sidecar |
 
@@ -584,10 +584,12 @@ Add to `.env.example` when implementing:
 | `AGENTIC_K8S_RUN_STORE_PVC` | — | PVC name for run handoffs |
 | `AGENTIC_K8S_JOB_TTL_SECONDS` | `3600` | Finished Job TTL |
 | `AGENTIC_K8S_ALLOW_STDIO_MCPS` | `0` | When `1`, allow stdio MCP ids in K8s mode (requires K4 sidecar/gateway). |
+| `AGENTIC_K8S_WORKER_STDIO_MCPS` | `fetch_url` | Stdio MCP ids spawned inside the worker container (`mcp-server-fetch` in worker image). Preferred for `fetch_url`. |
 | `AGENTIC_K8S_MCP_FETCH_URL` | — | Cluster HTTP gateway for `fetch_url` (stdio → streamable_http rewrite) |
 | `AGENTIC_K8S_MCP_FILESYSTEM_URL` | — | Cluster HTTP gateway for `filesystem_local` |
-| `AGENTIC_K8S_POD_SIDECAR_MCPS` | — | Comma-separated MCP ids for in-pod supergateway sidecars (e.g. `fetch_url`) |
-| `AGENTIC_K8S_SUPERGATEWAY_IMAGE` | `ghcr.io/supercorp/supergateway:3.4.0` | Sidecar image for stdio→HTTP bridge |
+| `AGENTIC_K8S_POD_SIDECAR_MCPS` | — | Comma-separated MCP ids for in-pod supergateway sidecars (e.g. `filesystem_local`) |
+| `AGENTIC_K8S_SUPERGATEWAY_IMAGE` | `supercorp/supergateway:uvx` | Sidecar image for stdio→HTTP bridge |
+| `AGENTIC_K8S_SUPERGATEWAY_STATEFUL` | `0` | When `1`, pass `--stateful` to supergateway (bridge tuning for CrewAI HTTP client) |
 | `AGENTIC_K8S_WORKER_RESOURCES` | — | Optional JSON requests/limits for worker container |
 | `AGENTIC_K8S_GPU_NODE_SELECTOR` | — | Optional JSON nodeSelector when step provider is in `AGENTIC_K8S_GPU_PROVIDER_IDS` |
 | `AGENTIC_K8S_GPU_PROVIDER_IDS` | — | Comma-separated provider ids that trigger GPU nodeSelector |
