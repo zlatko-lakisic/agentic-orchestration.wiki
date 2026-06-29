@@ -2,7 +2,7 @@
 
 Living document for evolving **Agentic Orchestration** from in-process CrewAI `kickoff()` to optional **Kubernetes-backed step execution** (pod-per-step / pod-per-agent), while keeping the planner, catalogs, sessions, learning, and web UI.
 
-**Status:** **K3 MVP + K4 implemented** (Job runner, kind CI e2e, MCP sidecars/gateways, planner filter). K5 unchanged.
+**Status:** **K3 MVP + K4 + K5 (except 5.5)** implemented.
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
@@ -426,10 +426,10 @@ subprocess_runner.py          kubernetes_runner.py
 
 **Objective:** Production readiness for longer-running collaboration.
 
-- [ ] **5.1** Warm pool: idle worker pods + coordinator dispatch (reduce cold start).
-- [ ] **5.2** Centralized logging contract (run_id correlation) for Loki/Datadog.
-- [ ] **5.3** Pin CrewAI in worker image; document upgrade runbook.
-- [ ] **5.4** Load test: N concurrent crew runs, measure step latency p50/p95.
+- [x] **5.1** Warm pool: idle worker pods + coordinator dispatch (`deploy/k8s/warm-pool.yaml`, `kubernetes_warm_pool.py`).
+- [x] **5.2** Centralized logging contract (`deploy/k8s/LOGGING.md`, `AGENTIC_LOG_FORMAT=json`).
+- [x] **5.3** Pin CrewAI in worker image; document upgrade runbook (`crewai==1.12.2`, `docker/CREWAI_UPGRADE.md`).
+- [x] **5.4** Load test: `scripts/k8s-load-test.ps1` / `.sh` (N concurrent runs, p50/p95).
 - [ ] **5.5** Future: delegation RPC (coordinator spawns child Job on worker request) — only if product needs it.
 
 ---
@@ -594,6 +594,8 @@ Add to `.env.example` when implementing:
 | `AGENTIC_K8S_GPU_NODE_SELECTOR` | — | Optional JSON nodeSelector when step provider is in `AGENTIC_K8S_GPU_PROVIDER_IDS` |
 | `AGENTIC_K8S_GPU_PROVIDER_IDS` | — | Comma-separated provider ids that trigger GPU nodeSelector |
 | `AGENTIC_K8S_ENV_SECRET` | — | Secret name for worker/coordinator env (`agentic-orchestrator-env`) |
+| `AGENTIC_K8S_WARM_POOL_ENABLED` | `0` | When `1`, dispatch steps without sidecars via PVC queue (`deploy/k8s/warm-pool.yaml`) |
+| `AGENTIC_LOG_FORMAT` | `text` | `json` for structured logs (K5.2 — Loki/Datadog) |
 
 Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider API keys) unchanged.
 
@@ -607,6 +609,7 @@ Existing variables (`AGENTIC_STEP_CONTEXT_CHARS`, `AGENTIC_PROGRESS`, provider A
 | 2 | Subprocess 2-step mocked worker — ✅ `tests/test_backend_subprocess.py`; Docker smoke — ✅ CI `docker-worker-smoke` job |
 | 3 | kind/minikube: 2-step plan; workflow-level HF fallback |
 | 4 | Sidecar MCP smoke test (manual kind); unit: `test_k8s_mcp_compat.py`, `test_k8s_worker_pod.py` — ✅ |
+| 5 | Warm pool + JSON logging + load test (`test_k5_operational.py`, `scripts/k8s-load-test.*`) — ✅ |
 | 5 | Load + log correlation |
 
 **Regression bar:** In-process mode (`AGENTIC_EXECUTION_BACKEND=inprocess`) must pass existing behavior for `--dynamic` and static workflows after each phase.
