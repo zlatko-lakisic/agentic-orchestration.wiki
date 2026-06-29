@@ -170,8 +170,8 @@ workflow:
 | Target | When to use | Cache impact |
 |--------|-------------|--------------|
 | `task_description` (default) | Step-specific procedures | None — skills resolved when building `Task` |
-| `backstory` | Agent-wide standing rules | Extends agent cache key with `skill_fingerprint` if used |
-| `both` | Rare — large standing + step overlay | Same as backstory |
+| `backstory` | Agent-wide standing rules | Shipped — extends agent cache key with backstory skill fingerprint |
+| `both` | Step + standing overlay | Shipped — injects into task description and backstory |
 
 Default injection point in `runner.py` when building CrewAI `Task` objects — parallel to `prepare_step_description()` in `step_context.py` for prior-step handoff.
 
@@ -186,7 +186,7 @@ def augment_description_for_skills(
 ) -> str: ...
 ```
 
-Optional `augment_backstory_for_skills()` in `agent_providers/base.py` — same pattern as `augment_backstory_for_mcp_tools()`.
+Optional `augment_backstory_for_skills()` / `resolve_agent_backstory()` in `agent_providers/base.py` — shipped; same chaining pattern as `augment_backstory_for_mcp_tools()`.
 
 ### `agent_skills_catalog.py` (new)
 
