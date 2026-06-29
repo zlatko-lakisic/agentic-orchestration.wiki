@@ -17,6 +17,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
+| Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
 | Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
 | Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
