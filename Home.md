@@ -23,7 +23,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | User-developed harness packs (per-agent scenarios, rubrics) | [[User-agent-harnesses]] |
 | Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
 | **Agent tools** roadmap (YAML in-process tools: files, media, vision — planned) | [[Agent-tools-roadmap]] |
-| **Agent skills** roadmap (YAML procedural knowledge: playbooks, checklists — planned) | [[Agent-skills-roadmap]] |
+| **Agent skills** roadmap (YAML procedural knowledge: playbooks, checklists — shipped S1–S3) | [[Agent-skills-roadmap]] |
 | Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
 | Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |
