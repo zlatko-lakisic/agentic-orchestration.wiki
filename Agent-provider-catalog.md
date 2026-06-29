@@ -2,7 +2,10 @@
 
 Shipped templates live in **`agentic-orchestration-tool/config/agent_providers/`**: one **`*.yaml`** file per entry (or a legacy bundle YAML with a top-level `agent_providers` list). The dynamic planner picks **`id`** values from this catalog (subject to credentials, VRAM heuristics, and filters).
 
-**Planned:** per-provider **harness** probes (static validation, connectivity, smoke, capability) — see [[Agent-harness-roadmap]].
+**Planned harnesses (two layers):**
+
+- **Platform** — catalog health and CI ([[Agent-harness-roadmap]]).
+- **User** — domain scenario packs you maintain separately ([[User-agent-harnesses]]).
 
 ## YAML shape (typical)
 

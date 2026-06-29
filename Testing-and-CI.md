@@ -2,7 +2,7 @@
 
 How to run automated checks locally and on **GitHub** or **GitLab** for **agentic-orchestration**. Designed to grow with [[Dual-execution-framework]] and [[Kubernetes-execution-upgrade]] without requiring API keys or a cluster for the default tier.
 
-**Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]], [[Agent-harness-roadmap]]
+**Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]], [[Agent-harness-roadmap]], [[User-agent-harnesses]]
 
 ---
 
@@ -199,15 +199,23 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 - [x] **T-K3** `@pytest.mark.backend_kubernetes` — mocked Job integration (`tests/test_backend_kubernetes.py`)
 - [x] **T-K3-kind** `@pytest.mark.kind_e2e` — live kind cluster in CI (`scripts/k8s-kind-e2e.sh`, stub worker)
 
-### Agent harness (planned)
+### Platform agent harness (planned)
 
 See [[Agent-harness-roadmap]] for full design.
 
 - [ ] **T-H0** `@pytest.mark.agent_harness` — L0 static validation for full [[Agent-provider-catalog]]
 - [ ] **T-H1** L1 connectivity for credentialed catalog subset in CI
 - [ ] **T-H2** L2 smoke — nightly workflow, concurrency cap
-- [ ] `main.py --harness-agent` / `--harness-batch` CLI
+- [ ] `main.py --harness-agent` / `--harness-batch` CLI (platform tiers)
 - [ ] `scripts/run-agent-harness.ps1` local helper
+
+### User agent harness packs (planned)
+
+See [[User-agent-harnesses]] — adopters maintain scenario libraries outside core; not part of default repo CI.
+
+- [ ] **T-UH1** `--harness-dir` / `AGENTIC_EXTRA_AGENT_HARNESS_DIRS` discovery
+- [ ] Scenario YAML + deterministic assertions + optional rubric
+- [ ] Healthcare vertical example pack under `examples/verticals/healthcare/harnesses/`
 
 ---
 

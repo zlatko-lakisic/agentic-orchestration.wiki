@@ -1,10 +1,12 @@
-# Agent harness roadmap (per-provider verification)
+# Agent harness roadmap (platform / catalog verification)
 
-Living document for **standardized harness probes** on every entry in the [[Agent-provider-catalog]] — turning the catalog from a static registry into a **verified inventory** of agents that are configured, reachable, and minimally competent in the current environment.
+Living document for **platform-owned harness probes** on every entry in the [[Agent-provider-catalog]] — turning the catalog from a static registry into a **verified inventory** of agents that are configured, reachable, and minimally competent in the current environment.
 
 **Status:** **Not started** — design and phased implementation plan only (2026-06).
 
-**Related:** [[Agent-provider-catalog]], [[Testing-and-CI]], [[Architecture]], [[Dynamic-planning]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]]
+**Distinct from:** [[User-agent-harnesses]] — domain scenario packs teams develop separately for the agents *they* deploy. This page covers generic tiers (L0–L3), shared profiles, and CI for the shipped catalog.
+
+**Related:** [[User-agent-harnesses]], [[Agent-provider-catalog]], [[Testing-and-CI]], [[Architecture]], [[Dynamic-planning]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]]
 
 ---
 
@@ -301,6 +303,7 @@ Updated quick tier table for [[Testing-and-CI]]:
 - **Full dynamic planning per agent** — harness is isolated single-task.
 - **Block PR CI on L2 for all Ollama models** — credential and hardware gating required.
 - **Duplicate execution logic** — always `build_workflow` / `execute_step`.
+- **Domain-specific scenario libraries in core** — belongs in [[User-agent-harnesses]] packs, not platform profiles.
 
 ---
 
@@ -320,6 +323,7 @@ Updated quick tier table for [[Testing-and-CI]]:
 When implementation lands, update:
 
 - This page — phase checkboxes and status line
+- [[User-agent-harnesses]] — keep platform vs user scope distinct
 - [[Testing-and-CI]] — marker table, CI jobs, local commands
 - [[Agent-provider-catalog]] — `harness_profile` field in YAML shape table
 - [[CLI-reference]] — harness flags
