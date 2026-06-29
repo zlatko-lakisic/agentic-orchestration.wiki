@@ -19,6 +19,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
 | Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
+| Per-agent harness (verification tiers, profiles, CI plan) | [[Agent-harness-roadmap]] |
 | Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
 | **Agent tools** roadmap (YAML in-process tools: files, media, vision — planned) | [[Agent-tools-roadmap]] |
 | Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |

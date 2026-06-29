@@ -2,7 +2,7 @@
 
 How to run automated checks locally and on **GitHub** or **GitLab** for **agentic-orchestration**. Designed to grow with [[Dual-execution-framework]] and [[Kubernetes-execution-upgrade]] without requiring API keys or a cluster for the default tier.
 
-**Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]]
+**Related:** [[Configuration]], [[Architecture]], [[Dual-execution-framework]], [[Kubernetes-execution-upgrade]], [[Agent-harness-roadmap]]
 
 ---
 
@@ -16,6 +16,9 @@ How to run automated checks locally and on **GitHub** or **GitLab** for **agenti
 | **kind Kubernetes e2e** | Every commit / MR | No | ✅ Yes (stub worker, no LLM) |
 | **Integration** | Manual / with `AGENTIC_KIND_E2E=1` locally | Sometimes | ❌ Excluded from default pytest |
 | **Live LLM** | Local only unless secrets configured | Yes | ❌ Never by default |
+| **Agent harness L0** (static catalog) | Every commit / MR | No | 🔲 Planned — [[Agent-harness-roadmap]] |
+| **Agent harness L1** (connectivity) | Every commit / MR (credentialed subset) | Sometimes | 🔲 Planned |
+| **Agent harness L2+** (smoke / capability) | Nightly / manual | Yes | ❌ By default |
 | **Backend parity** (F2.7 / dual framework) | After refactor lands | No for resolution tests | ✅ Planned |
 
 Default CI command excludes `integration` and `live_llm` markers (see `pytest.ini`).
@@ -195,6 +198,16 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 
 - [x] **T-K3** `@pytest.mark.backend_kubernetes` — mocked Job integration (`tests/test_backend_kubernetes.py`)
 - [x] **T-K3-kind** `@pytest.mark.kind_e2e` — live kind cluster in CI (`scripts/k8s-kind-e2e.sh`, stub worker)
+
+### Agent harness (planned)
+
+See [[Agent-harness-roadmap]] for full design.
+
+- [ ] **T-H0** `@pytest.mark.agent_harness` — L0 static validation for full [[Agent-provider-catalog]]
+- [ ] **T-H1** L1 connectivity for credentialed catalog subset in CI
+- [ ] **T-H2** L2 smoke — nightly workflow, concurrency cap
+- [ ] `main.py --harness-agent` / `--harness-batch` CLI
+- [ ] `scripts/run-agent-harness.ps1` local helper
 
 ---
 

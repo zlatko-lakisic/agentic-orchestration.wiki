@@ -5,7 +5,7 @@
 ![Core architecture diagram](assets/2.png)
 
 1. **Planner** (dynamic modes) — Reads the user goal, session history, optional KB snippets, and learning summary; outputs a JSON plan: ordered steps with `agent_provider_id` and optional MCP ids (and, when implemented, optional agent-tool ids — see [[Agent-tools-roadmap]]).
-2. **Catalog resolution** — Agent templates load from `config/agent_providers/` (or extra paths). MCP templates load from `config/mcp_providers/` plus `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Entries without required credentials are filtered out before planning. A planned third catalog, `config/agent_tools/`, will supply in-process CrewAI tools (file/media/vision) independent of agent providers.
+2. **Catalog resolution** — Agent templates load from `config/agent_providers/` (or extra paths). MCP templates load from `config/mcp_providers/` plus `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Entries without required credentials are filtered out before planning. A planned third catalog, `config/agent_tools/`, will supply in-process CrewAI tools (file/media/vision) independent of agent providers. A planned **agent harness** layer will verify catalog entries per environment — see [[Agent-harness-roadmap]].
 3. **Runner** — Selects execution backend (`AGENTIC_EXECUTION_BACKEND`, default in-process CrewAI). Builds CrewAI `Agent` / `Task` / `Crew` for in-process runs; distributed backends materialize `StepSpec` lists and coordinate per-step workers.
 4. **Post-run** — Optional artifact extraction, verification, session JSON updates, learning traces, KB append, web UI progress.
 
@@ -22,6 +22,7 @@
 agentic-orchestration-tool/config/
 ├── workflows/           # Static workflow YAML; routable files add top-level `meta`
 ├── agent_providers/    # One YAML per agent template (dynamic catalog)
+├── agent_harnesses/    # Planned — smoke/capability profiles per harness role ([[Agent-harness-roadmap]])
 ├── mcp_providers/      # One YAML per MCP template (streamable HTTP, stdio, refs, env gates)
 └── agent_tools/        # Planned — one YAML per in-process tool bundle ([[Agent-tools-roadmap]])
 ```
@@ -35,6 +36,7 @@ Under `agentic-orchestration-tool/orchestration/`:
 - `step_coordinator.py` — Sequential step loop shared by subprocess/K8s backends.
 - `run_store.py` — Filesystem `{run_id}/{step_id}/result.json` handoff.
 - `execute_step.py` — Worker entrypoint for `--execute-step`.
+- `agent_harness.py` — Planned — per-provider harness tiers (static, connectivity, smoke) — [[Agent-harness-roadmap]].
 - `runner.py` — Build workflow, crew lifecycle (in-process path).
 - `dynamic_planner.py` — Planning, iterative rounds, controller, synthesis, eval hooks.
 - `mcp_providers_catalog.py` — Load/merge MCP YAML, env substitution, credential filtering, planner hints; resolves `streamable_http` and `stdio` blocks into CrewAI MCP configs.
