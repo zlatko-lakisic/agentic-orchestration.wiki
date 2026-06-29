@@ -2,7 +2,7 @@
 
 Living document for adding **YAML-defined, agent-agnostic procedural skills** — release workflows, review checklists, domain playbooks, and similar **how-to** instructions — parallel to the existing [[MCP-providers]] and planned [[Agent-tools-roadmap]] catalogs.
 
-**Status:** **Not started** — design and phased implementation plan only (2026-06).
+**Status:** **Shipped (S1–S3)** — catalog loader, static/dynamic attachment, runner/materializer injection, CLI (2026-06).
 
 **Chosen approach:** Skills are a **fourth catalog** (`config/agent_skills/`). Catalog entries supply markdown instructions injected into **task descriptions** (default) or optionally **agent backstory**. Skills do not add callable tools; they compose with MCP and in-process agent tools.
 
