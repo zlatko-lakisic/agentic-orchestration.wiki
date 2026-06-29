@@ -6,7 +6,7 @@ Living document for evolving **Agentic Orchestration** from **orchestrated pipel
 
 **Builds on:** [[Kubernetes-execution-upgrade]] (K3–K5 complete: coordinator, warm pool, delegation RPC, structured logging), [[Dual-execution-framework]], [[Dynamic-planning]], [[Sessions-learning-and-knowledge-base]]
 
-**Related:** [[Architecture]], [[Web-UI]], [[Configuration]], [[Agent-provider-catalog]]
+**Related:** [[Architecture]], [[Web-UI]], [[Configuration]], [[Agent-provider-catalog]], [[Agent-tools-roadmap]]
 
 ---
 
@@ -141,7 +141,7 @@ CrewAI `allow_delegation` and `hierarchical` are useful **Phase 1 shortcuts**; t
 | Task | Work |
 |------|------|
 | **2.1** | Message schema: `society/messages/{msg_id}.json` — `from_agent`, `to_agent` \| `broadcast`, `thread_id`, `content`, `refs[]`, `ts` on run-store or session dir |
-| **2.2** | CrewAI tools: `society_post`, `society_read_thread`, `society_list_agents` |
+| **2.2** | CrewAI tools: `society_post`, `society_read_thread`, `society_list_agents` (may use [[Agent-tools-roadmap]] catalog pattern) |
 | **2.3** | Turn protocol engine (Python): `round_robin`, `moderator_picks`, `reactive` (pull unread) |
 | **2.4** | Optional parallel lanes — two agents same round; merge/synthesis step |
 

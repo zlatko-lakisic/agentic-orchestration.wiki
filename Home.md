@@ -20,6 +20,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
 | Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
+| **Agent tools** roadmap (YAML in-process tools: files, media, vision — planned) | [[Agent-tools-roadmap]] |
 | Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
 | Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |

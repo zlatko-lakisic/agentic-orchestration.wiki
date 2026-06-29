@@ -23,4 +23,4 @@ You can leave `wiki/` in the **main** repository as documentation and link it fr
 
 ## Updating
 
-When you add agent YAMLs or MCP entries, update **[[Agent-provider-catalog]]** and **[[MCP-providers]]** (or regenerate lists from `config/`). When dependencies change, update **[[Third-party-projects]]** and root `THIRD_PARTY_NOTICES.md`.
+When you add agent YAMLs or MCP entries, update **[[Agent-provider-catalog]]** and **[[MCP-providers]]** (or regenerate lists from `config/`). When dependencies change, update **[[Third-party-projects]]** and root `THIRD_PARTY_NOTICES.md`. Roadmap pages (e.g. **[[Agent-tools-roadmap]]**) are updated when design or implementation status changes.
