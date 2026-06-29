@@ -249,6 +249,16 @@ If green-lit, start with:
 
 ---
 
+## Documentation follow-ups (after K6 implementation)
+
+- [ ] Add section **Integrating external agents (vs catalog agents)** — clarify:
+  - Custom **model** on a compatible API (catalog entry) vs external **agent runtime** (separate platform)
+  - What is seamless today (re-describe in catalog) vs what needs an adapter (OpenAI shim, MCP-as-tool, future A2A on society-broker)
+  - How K6 blackboard/delegation relates to **internal** society members only unless an adapter is built
+  - Honest enterprise pitch: orchestration layer + APIs/MCP, not drop-in foreign agent binaries
+
+---
+
 ## Open questions
 
 1. **Society planner vs static charter only** — always LLM-bootstrap roster, or YAML-only for regulated tenants?
@@ -264,3 +274,4 @@ If green-lit, start with:
 | Date | Change |
 |------|--------|
 | 2026-06-29 | Initial K6 roadmap — agent societies plan (wiki page) |
+| 2026-06-29 | Deferred doc: **Integrating external agents (vs catalog agents)** — add after K6 ships |
