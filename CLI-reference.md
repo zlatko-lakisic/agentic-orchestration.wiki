@@ -69,6 +69,22 @@ All flags below are defined in `agentic-orchestration-tool/main.py` (`parse_args
 | `--orchestrator-session NAME` | Session slug for `__orchestrator_sessions__/`. |
 | `--orchestrator-session-reset` | Delete session JSON before run. |
 
+## Platform agent harness (v1.4.0)
+
+| Flag | Meaning |
+|------|---------|
+| `--harness-agent ID` | Run harness for one catalog agent and exit. |
+| `--harness-batch` | Run harness for all (or filtered) catalog agents. |
+| `--harness-tier TIER` | `static`, `connectivity`, `smoke`, `capability` (aliases `l0`–`l3`). |
+| `--harness-filter GLOB` | fnmatch on provider ids (e.g. `gpt_*`). |
+| `--harness-max-agents N` | Cap batch size. |
+| `--harness-profile PROFILE` | Force profile. |
+| `--harness-backend NAME` | `inprocess` or `subprocess`. |
+| `--harness-json` | JSON report on stdout. |
+| `--harness-fail-fast` | Stop on first failure. |
+
+Env: `AGENTIC_HARNESS_TIER`, `AGENTIC_HARNESS_EVAL`, `AGENTIC_HARNESS_SKIP_SELFCONTAINED_INIT`, `AGENTIC_HARNESS_FEED_PLANNER`. See [[Agent-harness-roadmap]].
+
 ## Related
 
 - [[Workflows-and-router]]

@@ -16,8 +16,8 @@ How to run automated checks locally and on **GitHub** or **GitLab** for **agenti
 | **kind Kubernetes e2e** | Every commit / MR | No | ✅ Yes (stub worker, no LLM) |
 | **Integration** | Manual / with `AGENTIC_KIND_E2E=1` locally | Sometimes | ❌ Excluded from default pytest |
 | **Live LLM** | Local only unless secrets configured | Yes | ❌ Never by default |
-| **Agent harness L0** (static catalog) | Every commit / MR | No | 🔲 Planned — [[Agent-harness-roadmap]] |
-| **Agent harness L1** (connectivity) | Every commit / MR (credentialed subset) | Sometimes | 🔲 Planned |
+| **Agent harness L0** (static catalog) | Every commit / MR | No | ✅ Yes |
+| **Agent harness L1** (connectivity) | Every commit / MR (credentialed subset) | Sometimes | ✅ Yes |
 | **Agent harness L2+** (smoke / capability) | Nightly / manual | Yes | ❌ By default |
 | **Backend parity** (F2.7 / dual framework) | After refactor lands | No for resolution tests | ✅ Planned |
 
@@ -199,15 +199,15 @@ Align with [[Dual-execution-framework]] guardrails and phases.
 - [x] **T-K3** `@pytest.mark.backend_kubernetes` — mocked Job integration (`tests/test_backend_kubernetes.py`)
 - [x] **T-K3-kind** `@pytest.mark.kind_e2e` — live kind cluster in CI (`scripts/k8s-kind-e2e.sh`, stub worker)
 
-### Platform agent harness (planned)
+### Platform agent harness (shipped v1.4.0)
 
-See [[Agent-harness-roadmap]] for full design.
+See [[Agent-harness-roadmap]].
 
-- [ ] **T-H0** `@pytest.mark.agent_harness` — L0 static validation for full [[Agent-provider-catalog]]
-- [ ] **T-H1** L1 connectivity for credentialed catalog subset in CI
-- [ ] **T-H2** L2 smoke — nightly workflow, concurrency cap
-- [ ] `main.py --harness-agent` / `--harness-batch` CLI (platform tiers)
-- [ ] `scripts/run-agent-harness.ps1` local helper
+- [x] **T-H0** `@pytest.mark.agent_harness` — L0 static validation for full [[Agent-provider-catalog]]
+- [x] **T-H1** L1 connectivity for credentialed catalog subset in CI
+- [x] **T-H2** L2 smoke — nightly workflow
+- [x] `main.py --harness-agent` / `--harness-batch` CLI
+- [x] `scripts/run-agent-harness.ps1` / `harness-report.py`
 
 ### User agent harness packs (planned)
 

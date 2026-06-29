@@ -37,6 +37,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **Platform agent harness (v1.4.0)** — tiered per-catalog verification; CLI `--harness-agent` / `--harness-batch`; CI L0/L1; see [[Agent-harness-roadmap]].
 - Dynamic runs now support file attachments via manifest (`--dynamic-attachments`), including web upload flow.
 - Dynamic planner can be constrained to selected provider IDs (`--dynamic-agent-provider-ids`).
 - Iterative mode supports optional per-round stdout streaming (`AGENTIC_DYNAMIC_ITER_STREAM_STEPS`).

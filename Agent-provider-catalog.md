@@ -21,6 +21,7 @@ Shipped templates live in **`agentic-orchestration-tool/config/agent_providers/`
 | `verbose`, `allow_delegation` | CrewAI toggles. |
 | Ollama-only | `ollama_host`, `selfcontained` |
 | Custom | `provider_class`, `provider_options` — see tool README. |
+| Harness | `harness_profile` (optional), `harness.skip_live`, `harness.smoke_override` — see [[Agent-harness-roadmap]]. |
 
 Extra directories: set `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (preferred) or `AGENTIC_EXTRA_PROVIDERS_PATH`.
 
