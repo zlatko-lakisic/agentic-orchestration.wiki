@@ -286,9 +286,9 @@ Batch summary: pass/fail/skip counts per agent, per scenario, exit code non-zero
 
 ### Phase 4 — Advanced
 
-- [ ] Subprocess/K8s backend parity for worker-image regression
-- [ ] Scenario parameterization (`inputs:` block for matrix runs)
-- [ ] Optional feed of scenario pass rates into [[Sessions-learning-and-knowledge-base]] (separate from platform harness stats) — partial: `user_harness_stats` in learning store
+- [x] Subprocess/K8s backend parity for worker-image regression
+- [x] Scenario parameterization (`inputs:` block for matrix runs)
+- [x] Optional feed of scenario pass rates into [[Sessions-learning-and-knowledge-base]] (separate from platform harness stats)
 
 ---
 

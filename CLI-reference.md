@@ -98,7 +98,7 @@ Env: `AGENTIC_HARNESS_TIER`, `AGENTIC_HARNESS_EVAL`, `AGENTIC_HARNESS_SKIP_SELFC
 
 With `--example healthcare`, vertical `harnesses/` is merged into discovery (no separate `--harness-dir` required).
 
-Env: `AGENTIC_EXTRA_AGENT_HARNESS_DIRS`, `AGENTIC_USER_HARNESS_RECORD_STATS`. See [[User-agent-harnesses]].
+Env: `AGENTIC_EXTRA_AGENT_HARNESS_DIRS`, `AGENTIC_USER_HARNESS_RECORD_STATS`, `AGENTIC_USER_HARNESS_FEED_PLANNER`. See [[User-agent-harnesses]].
 
 ## Related
 
