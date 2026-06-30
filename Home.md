@@ -22,7 +22,6 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Platform agent harness (catalog health, CI tiers) | [[Agent-harness-roadmap]] |
 | User-developed harness packs (per-agent scenarios, rubrics) | [[User-agent-harnesses]] |
 | Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
-| **Agent tools** roadmap (YAML in-process tools: files, media, vision — planned) | [[Agent-tools-roadmap]] |
 | **Agent skills** (procedural playbooks — shipped) | [[Agent-skills]] · [[Agent-skills-roadmap]] |
 | Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |

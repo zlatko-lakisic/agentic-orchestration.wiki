@@ -2,7 +2,7 @@
 
 The tool loads **procedural skill** templates from `agentic-orchestration-tool/config/agent_skills/` (one `*.yaml` per skill unless using a bundle file). Merge additional directories via `AGENTIC_EXTRA_AGENT_SKILLS_PATH` (`;` on Windows, `:` on Unix).
 
-Skills inject **markdown instructions** into task descriptions (default) or agent backstory. They do not add callable tools — use [[MCP-providers]] or [[Agent-tools-roadmap]] for that.
+Skills inject **markdown instructions** into task descriptions (default) or agent backstory. They do not add callable tools — use [[MCP-providers]] for that.
 
 Design history and phased rollout: [[Agent-skills-roadmap]].
 
@@ -79,5 +79,4 @@ See [[Configuration]] and `agentic-orchestration-tool/.env.example`.
 
 - [[Dynamic-planning]] — planner `skill_ids` contract
 - [[MCP-providers]] — external tools (complementary)
-- [[Agent-tools-roadmap]] — in-process tools (planned)
 - [[Dual-execution-framework]] — `StepSpec` materialization

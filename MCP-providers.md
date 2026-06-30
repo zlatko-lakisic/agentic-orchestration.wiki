@@ -118,7 +118,6 @@ Planner catalog filtering for K8s mode is **K4.3**; until then, avoid stdio MCPs
 
 - [[Dynamic-planning]] — when MCP sets appear in plans.
 - [[Agent-skills]] — procedural playbooks (complementary; skills may reference MCP tools in prose).
-- [[Agent-tools-roadmap]] — planned in-process tool catalog (files, media, vision) parallel to this MCP catalog.
 - [[Configuration]] — env vars summary.
 - [[Third-party-projects]] — upstream products and licenses.
 - [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) — full community index.

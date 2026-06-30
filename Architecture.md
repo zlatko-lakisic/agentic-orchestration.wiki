@@ -4,8 +4,8 @@
 
 ![Core architecture diagram](assets/2.png)
 
-1. **Planner** (dynamic modes) — Reads the user goal, session history, optional KB snippets, and learning summary; outputs a JSON plan: ordered steps with `agent_provider_id`, optional MCP ids, optional skill ids (see [[Agent-skills-roadmap]]), and (when implemented) optional agent-tool ids — see [[Agent-tools-roadmap]].
-2. **Catalog resolution** — Agent templates load from `config/agent_providers/` (or extra paths). MCP templates load from `config/mcp_providers/` plus `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Agent skills load from `config/agent_skills/` plus `AGENTIC_EXTRA_AGENT_SKILLS_PATH`. Entries without required credentials (or missing `required_files`) are filtered out before planning. Planned catalogs: `config/agent_tools/` (in-process CrewAI tools — [[Agent-tools-roadmap]]). Planned **harness** layers: platform catalog verification ([[Agent-harness-roadmap]]) and user scenario packs ([[User-agent-harnesses]]).
+1. **Planner** (dynamic modes) — Reads the user goal, session history, optional KB snippets, and learning summary; outputs a JSON plan: ordered steps with `agent_provider_id`, optional MCP ids, and optional skill ids (see [[Agent-skills-roadmap]]).
+2. **Catalog resolution** — Agent templates load from `config/agent_providers/` (or extra paths). MCP templates load from `config/mcp_providers/` plus `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Agent skills load from `config/agent_skills/` plus `AGENTIC_EXTRA_AGENT_SKILLS_PATH`. Entries without required credentials (or missing `required_files`) are filtered out before planning. Planned **harness** layers: platform catalog verification ([[Agent-harness-roadmap]]) and user scenario packs ([[User-agent-harnesses]]).
 3. **Runner** — Selects execution backend (`AGENTIC_EXECUTION_BACKEND`, default in-process CrewAI). Builds CrewAI `Agent` / `Task` / `Crew` for in-process runs; distributed backends materialize `StepSpec` lists and coordinate per-step workers.
 4. **Post-run** — Optional artifact extraction, verification, session JSON updates, learning traces, KB append, web UI progress.
 
@@ -25,7 +25,6 @@ agentic-orchestration-tool/config/
 ├── agent_harnesses/    # Planned — platform smoke profiles ([[Agent-harness-roadmap]])
 # User harness packs live outside core — AGENTIC_EXTRA_AGENT_HARNESS_DIRS ([[User-agent-harnesses]])
 ├── mcp_providers/      # One YAML per MCP template (streamable HTTP, stdio, refs, env gates)
-├── agent_tools/        # Planned — one YAML per in-process tool bundle ([[Agent-tools-roadmap]])
 └── agent_skills/       # One YAML per procedural skill ([[Agent-skills-roadmap]])
 ```
 
@@ -63,9 +62,8 @@ Under `agentic-orchestration-tool/orchestration/`:
 ## Extension points
 
 - **More agents:** add YAML under `config/agent_providers/` or `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (Python provider classes).
-- **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [[MCP-providers]] for shipped examples).
-- **In-process agent tools (planned):** YAML catalog under `config/agent_tools/` — file write/read, image/video generation, vision tools attached per task via `agent_tools` / planner `agent_tool_ids`. Design: [[Agent-tools-roadmap]].
+- **More MCPs:** add YAML under `config/mcp_providers/` or `AGENTIC_EXTRA_MCP_PROVIDERS_PATH`. Discover third-party servers via [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) (see [[MCP-providers]] for shipped examples). File, media, vision, and generation capabilities are covered by MCP integrations (e.g. `filesystem_local`, community image/video servers).
 - **Agent skills:** YAML catalog under `config/agent_skills/` — see [[Agent-skills]].
 - **Custom workflows:** add files under `config/workflows/`; optional `meta` for router inclusion.
 
-See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Agent-tools-roadmap]], [[Agent-skills]], [[Agent-skills-roadmap]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).
+See also: [[Agent-provider-catalog]], [[MCP-providers]], [[Agent-skills]], [[Agent-skills-roadmap]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).
