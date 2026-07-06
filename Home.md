@@ -36,6 +36,8 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.10.0 (web / edge)** — Warpgate session headers, host metrics over WebSocket, welcome message transcript persistence, composer lock during greet, Jetson NodePort-only networking. See [[Web-UI]] and [[Releases]].
+- **v1.9.0 (web)** — tab-scoped sessions, PWA install, planner greeting, crew log sequence diagram, simple-chat path on Jetson.
 - **Platform agent harness (v1.4.0)** — tiered per-catalog verification; CLI `--harness-agent` / `--harness-batch`; CI L0/L1; see [[Agent-harness-roadmap]].
 - Dynamic runs now support file attachments via manifest (`--dynamic-attachments`), including web upload flow.
 - Dynamic planner can be constrained to selected provider IDs (`--dynamic-agent-provider-ids`).

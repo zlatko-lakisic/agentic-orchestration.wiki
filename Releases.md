@@ -41,6 +41,16 @@
 
 4. GitHub Actions creates the Release with notes from the matching `CHANGELOG` section.
 
+## Published versions (recent)
+
+| Version | Date | Highlights |
+|---------|------|------------|
+| **1.10.0** | 2026-07-06 | Warpgate session headers, WebSocket host metrics, welcome transcript persistence, Jetson NodePort networking |
+| **1.9.0** | 2026-07-05 | Tab-scoped web sessions, PWA, planner greet, crew log diagram, simple-chat path |
+| **1.8.0** | 2026-07-03 | Host metrics modal, crew log timestamps, Jetson env template |
+
+Full history: `CHANGELOG.md` in the main repository.
+
 ## Agent-assisted releases
 
 In Cursor, say **“create a new release”** — the agent will ask **major or minor** (or patch for hotfixes), run the checklist in `RELEASING.md`, and ask before pushing.
