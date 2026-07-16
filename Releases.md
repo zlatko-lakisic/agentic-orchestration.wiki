@@ -40,16 +40,23 @@
    ```
 
 4. GitHub Actions creates the Release with notes from the matching `CHANGELOG` section.
+5. **GHCR images** — `.github/workflows/publish-images.yml` builds `linux/amd64` + `linux/arm64` and pushes coordinator/worker tags (`vX.Y.Z`, `latest`).
+6. **Docs** — update this wiki, then `cd docs && python scripts/sync_from_wiki.py` and push `main` so GitHub Pages refreshes.
 
 ## Published versions (recent)
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.13.0** | 2026-07-16 | GHCR multi-arch images + Jetson pull, runtime auto-bootstrap, OpenClaw `/api/v1/orchestrate`, Jetson secret dedupe fix |
+| **1.12.0** | 2026-07-15 | Xquik MCP, media grounding harness, skill-echo stripping, HA vision / Jetson ConfigMap fixes |
+| **1.11.0** | 2026-07-08 | Upload preview UI, audio uploads, media understanding MCPs |
 | **1.10.0** | 2026-07-06 | Warpgate session headers, WebSocket host metrics, welcome transcript persistence, Jetson NodePort networking |
 | **1.9.0** | 2026-07-05 | Tab-scoped web sessions, PWA, planner greet, crew log diagram, simple-chat path |
 | **1.8.0** | 2026-07-03 | Host metrics modal, crew log timestamps, Jetson env template |
 
 Full history: `CHANGELOG.md` in the main repository.
+
+**Images:** `ghcr.io/zlatko-lakisic/agentic-orchestrator-coordinator:vX.Y.Z` and `…/agentic-orchestrator-worker:vX.Y.Z` (see [[Infrastructure]]).
 
 ## Agent-assisted releases
 

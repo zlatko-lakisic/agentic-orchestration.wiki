@@ -32,10 +32,13 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |
 | CLI flags and modes | [[CLI-reference]] |
 | Dependencies, upstream projects, licenses | [[Third-party-projects]] |
-| How to publish these files to **GitLab Wiki** | [[GitLab-Wiki-publish]] |
+| How to publish docs to **GitHub Pages** | [[GitHub-Pages-publish]] (GitLab Wiki publish is deprecated) |
 
 ## Recent project updates reflected here
 
+- **v1.13.0 (GHCR / OpenClaw / bootstrap)** — public multi-arch container images on GHCR; Jetson pull via `AGENTIC_USE_GHCR=1`; runtime auto-ensure for venv/Ollama; `POST /api/v1/orchestrate` for OpenClaw. See [[Infrastructure]], [[Web-UI]], [[Configuration]], [[Releases]].
+- **v1.12.0** — Xquik MCP, media grounding harness, skill-echo stripping, HA vision plain-text fix. See [[MCP-providers]] and [[Releases]].
+- **v1.11.0** — upload preview UI, audio uploads, media understanding MCPs. See [[Web-UI]] and [[MCP-providers]].
 - **v1.10.0 (web / edge)** — Warpgate session headers, host metrics over WebSocket, welcome message transcript persistence, composer lock during greet, Jetson NodePort-only networking. See [[Web-UI]] and [[Releases]].
 - **v1.9.0 (web)** — tab-scoped sessions, PWA install, planner greeting, crew log sequence diagram, simple-chat path on Jetson.
 - **Platform agent harness (v1.4.0)** — tiered per-catalog verification; CLI `--harness-agent` / `--harness-batch`; CI L0/L1; see [[Agent-harness-roadmap]].
