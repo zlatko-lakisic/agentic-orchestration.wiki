@@ -108,6 +108,7 @@ Install / config / notes …
 
 - [[Web-UI]] — HTTP endpoints including orchestrate
 - [[Configuration]] — API keys and runtime auto-ensure
+- Security policies: [engine SECURITY.md](https://github.com/zlatko-lakisic/agentic-orchestration/blob/main/SECURITY.md) · [OpenClaw plugin SECURITY.md](https://github.com/zlatko-lakisic/agentic-orchestration-openclaw/blob/main/SECURITY.md)
 - [[Dynamic-planning]] — what the engine does with each turn
 - [[Infrastructure]] — deploying the engine (Compose, Jetson, GHCR)
 - [[MCP-providers]] — tools the planner can attach (not host connectors)
