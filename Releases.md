@@ -47,6 +47,7 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.13.1** | 2026-07-16 | CodeQL fixes: DOM-safe crew log sequence diagram; robust HTML script/style stripping in fetch_url |
 | **1.13.0** | 2026-07-16 | GHCR multi-arch images + Jetson pull, runtime auto-bootstrap, OpenClaw `/api/v1/orchestrate`, Jetson secret dedupe fix |
 | **1.12.0** | 2026-07-15 | Xquik MCP, media grounding harness, skill-echo stripping, HA vision / Jetson ConfigMap fixes |
 | **1.11.0** | 2026-07-08 | Upload preview UI, audio uploads, media understanding MCPs |

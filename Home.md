@@ -37,6 +37,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.13.1** — CodeQL security fixes (crew log XSS hardening, fetch_url HTML tag filter). See [[Releases]] and [SECURITY.md](https://github.com/zlatko-lakisic/agentic-orchestration/blob/main/SECURITY.md).
 - **v1.13.0 (GHCR / OpenClaw / bootstrap)** — public multi-arch container images on GHCR; Jetson pull via `AGENTIC_USE_GHCR=1`; runtime auto-ensure for venv/Ollama; OpenClaw and the shared orchestrate bridge. See [[External-integrations]], [[Infrastructure]], [[Web-UI]], [[Configuration]], [[Releases]].
 - **v1.12.0** — Xquik MCP, media grounding harness, skill-echo stripping, HA vision plain-text fix. See [[MCP-providers]] and [[Releases]].
 - **v1.11.0** — upload preview UI, audio uploads, media understanding MCPs. See [[Web-UI]] and [[MCP-providers]].
