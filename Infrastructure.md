@@ -43,8 +43,8 @@ On each `v*` release tag, [`.github/workflows/publish-images.yml`](https://githu
 
 | Image | Example tag |
 |-------|-------------|
-| `ghcr.io/zlatko-lakisic/agentic-orchestrator-coordinator` | `v1.13.0`, `latest` |
-| `ghcr.io/zlatko-lakisic/agentic-orchestrator-worker` | `v1.13.0`, `latest` |
+| `ghcr.io/zlatko-lakisic/agentic-orchestrator-coordinator` | `v1.14.0`, `latest` |
+| `ghcr.io/zlatko-lakisic/agentic-orchestrator-worker` | `v1.14.0`, `latest` |
 
 Manual publish (without cutting a release): GitHub → Actions → **Publish container images** → Run workflow.
 
