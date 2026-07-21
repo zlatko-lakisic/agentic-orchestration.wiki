@@ -80,7 +80,7 @@ Prefer GHCR pulls (fast on Orin):
 
 ```bash
 export AGENTIC_USE_GHCR=1
-export AGENTIC_IMAGE_TAG=v1.13.0   # or omit to use VERSION / latest
+export AGENTIC_IMAGE_TAG=v1.14.0   # or omit to use VERSION / latest
 sudo -E bash agentic-orchestration-tool/scripts/jetson-k3s-deploy.sh
 ```
 
