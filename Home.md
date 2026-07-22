@@ -14,6 +14,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Topic | Page |
 |--------|------|
 | Repository layout, components, data directories | [[Architecture]] |
+| Deployed Kubernetes / Jetson component map | [[System-architecture]] |
 | Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |

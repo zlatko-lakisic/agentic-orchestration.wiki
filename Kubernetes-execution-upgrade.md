@@ -6,7 +6,7 @@ Living document for evolving **Agentic Orchestration** from in-process CrewAI `k
 
 **Companion plan:** [[Dual-execution-framework]] — Python refactor for pluggable execution backends (`CrewAI` in-process default, `subprocess`, `kubernetes`). **This page owns cluster delivery; the companion page owns the code seam.** Framework **F0–F4** is complete; K8s Phase 3 implements framework **F5**.
 
-**Related:** [[Architecture]], [[Infrastructure]], [[Dynamic-planning]], [[MCP-providers]], [[Configuration]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]]
+**Related:** [[System-architecture]], [[Architecture]], [[Infrastructure]], [[Dynamic-planning]], [[MCP-providers]], [[Configuration]], [[Sessions-learning-and-knowledge-base]], [[Dual-execution-framework]]
 
 ---
 
