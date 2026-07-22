@@ -23,6 +23,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Platform agent harness (catalog health, CI tiers) | [[Agent-harness-roadmap]] |
 | User-developed harness packs (per-agent scenarios, rubrics) | [[User-agent-harnesses]] |
 | Shipped **MCP** catalog (HA, search, Exa, fetch, memory, filesystem, …) | [[MCP-providers]] |
+| **RAG sources** (sqlite-fts, embedding, hybrid) | [[RAG-sources]] |
 | **Agent skills** (procedural playbooks — shipped) | [[Agent-skills]] · [[Agent-skills-roadmap]] |
 | Static workflows, router mode, `meta` blocks | [[Workflows-and-router]] |
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
@@ -38,6 +39,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.15.0** — RAG **embedding** + **hybrid** backends (LiteLLM + local SQLite vector index; RRF merge). See [[RAG-sources]], [[Dynamic-planning]], [[Releases]].
 - **v1.14.0** — Bargo Congress Trades MCP (`BARGO_API_KEY`); Jetson OpenClaw MCP hostPath sync + tool-leak harness; OpenAI streaming for OpenClaw ≥ 2026.7; OpenClaw MCP API smoke. See [[External-integrations]], [[MCP-providers]], [[Releases]].
 - **v1.13.1** — CodeQL security fixes (crew log XSS hardening, fetch_url HTML tag filter). See [[Releases]] and [SECURITY.md](https://github.com/zlatko-lakisic/agentic-orchestration/blob/main/SECURITY.md).
 - **v1.13.0 (GHCR / OpenClaw / bootstrap)** — public multi-arch container images on GHCR; Jetson pull via `AGENTIC_USE_GHCR=1`; runtime auto-ensure for venv/Ollama; OpenClaw and the shared orchestrate bridge. See [[External-integrations]], [[Infrastructure]], [[Web-UI]], [[Configuration]], [[Releases]].

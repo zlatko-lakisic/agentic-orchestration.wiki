@@ -67,7 +67,7 @@ Never commit `.env` or tokens. `.env` files are gitignored by convention.
 ## Related
 
 - [[MCP-providers]] — required env per integration; [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) cross-reference
-- [[RAG-sources]] — retrieval corpora (`sqlite-fts` shipped; embedding/hybrid planned; known gaps listed on that page)
+- [[RAG-sources]] — retrieval corpora (`sqlite-fts`, `embedding`, `hybrid` shipped; known gaps on that page)
 - [[Agent-skills-roadmap]] — procedural skill catalog env vars and attachment semantics
 - [[Agent-skills]] — shipped skill inventory
 - [[CLI-reference]]
