@@ -47,6 +47,7 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.15.0** | 2026-07-22 | RAG embedding + hybrid backends (LiteLLM + local SQLite vector index; RRF merge) |
 | **1.14.0** | 2026-07-21 | Bargo Congress Trades MCP; OpenClaw MCP hostPath + leak harness; OpenAI streaming for OpenClaw ≥ 2026.7; Jetson OpenClaw MCP smoke |
 | **1.13.1** | 2026-07-16 | CodeQL fixes: DOM-safe crew log sequence diagram; robust HTML script/style stripping in fetch_url |
 | **1.13.0** | 2026-07-16 | GHCR multi-arch images + Jetson pull, runtime auto-bootstrap, OpenClaw `/api/v1/orchestrate`, Jetson secret dedupe fix |
@@ -65,9 +66,3 @@ Full history: `CHANGELOG.md` in the main repository.
 In Cursor, say **“create a new release”** — the agent will ask **major or minor** (or patch for hotfixes), run the checklist in `RELEASING.md`, and ask before pushing.
 
 See also: [[Testing-and-CI]], [[Home]]
-
-## [1.15.0] - 2026-07-22
-
-### Added
-
-- **RAG embedding + hybrid backends** — LiteLLM embeddings with a local SQLite vector index (`embedding`), and FTS+embedding reciprocal rank fusion (`hybrid`). Provider/index required at catalog load; embedding failures never silently fall back to FTS. Examples under `config/rag_sources/_examples/`.
