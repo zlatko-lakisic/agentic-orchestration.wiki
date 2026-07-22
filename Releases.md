@@ -65,3 +65,9 @@ Full history: `CHANGELOG.md` in the main repository.
 In Cursor, say **“create a new release”** — the agent will ask **major or minor** (or patch for hotfixes), run the checklist in `RELEASING.md`, and ask before pushing.
 
 See also: [[Testing-and-CI]], [[Home]]
+
+## [1.15.0] - 2026-07-22
+
+### Added
+
+- **RAG embedding + hybrid backends** — LiteLLM embeddings with a local SQLite vector index (`embedding`), and FTS+embedding reciprocal rank fusion (`hybrid`). Provider/index required at catalog load; embedding failures never silently fall back to FTS. Examples under `config/rag_sources/_examples/`.
