@@ -47,6 +47,7 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.16.0** | 2026-07-29 | Cloud anonymization Tier 1+2 (regex scrub + custom YAML patterns + local-only enforcement); Jetson hotfix mounts; nokogiri/DOMPurify Dependabot bumps |
 | **1.15.0** | 2026-07-22 | RAG embedding + hybrid backends (LiteLLM + local SQLite vector index; RRF merge) |
 | **1.14.0** | 2026-07-21 | Bargo Congress Trades MCP; OpenClaw MCP hostPath + leak harness; OpenAI streaming for OpenClaw ≥ 2026.7; Jetson OpenClaw MCP smoke |
 | **1.13.1** | 2026-07-16 | CodeQL fixes: DOM-safe crew log sequence diagram; robust HTML script/style stripping in fetch_url |

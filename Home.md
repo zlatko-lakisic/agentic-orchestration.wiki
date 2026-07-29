@@ -39,6 +39,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.16.0** — Cloud anonymization Tier 1+2 (regex scrub, custom YAML patterns, local-only enforcement); Jetson hotfix mounts; nokogiri/DOMPurify bumps. See [[Configuration]], [[Releases]].
 - **v1.15.0** — RAG **embedding** + **hybrid** backends (LiteLLM + local SQLite vector index; RRF merge). See [[RAG-sources]], [[Dynamic-planning]], [[Releases]].
 - **v1.14.0** — Bargo Congress Trades MCP (`BARGO_API_KEY`); Jetson OpenClaw MCP hostPath sync + tool-leak harness; OpenAI streaming for OpenClaw ≥ 2026.7; OpenClaw MCP API smoke. See [[External-integrations]], [[MCP-providers]], [[Releases]].
 - **v1.13.1** — CodeQL security fixes (crew log XSS hardening, fetch_url HTML tag filter). See [[Releases]] and [SECURITY.md](https://github.com/zlatko-lakisic/agentic-orchestration/blob/main/SECURITY.md).
