@@ -39,6 +39,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.21.0** — Agent societies K6.2: message bus, society_* tools, moderator_picks/reactive protocols. See [[Agent-societies-roadmap]], [[Releases]].
 - **v1.20.0** — S3/Redis run-store backends for step results (`AGENTIC_RUN_STORE_BACKEND`). See [[Kubernetes-execution-upgrade]], [[Configuration]], [[Releases]].
 - **v1.19.0** — Unified impartial QA gate (`AGENTIC_IMPARTIAL_QA`) for finished dynamic deliverables. See [[Configuration]], [[Releases]].
 - **v1.18.0** — Agent societies Phase 0 + K6.1 lite (charter YAML, round-robin runtime, delegate_task, Jetson smoke). See [[Agent-societies-roadmap]], [[Releases]].
