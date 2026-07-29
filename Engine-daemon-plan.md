@@ -22,4 +22,14 @@ cd agentic-orchestration-tool
 ./scripts/smoke_serve.sh
 ```
 
-See also: [[Configuration]], [[Web-UI]], [[Releases]].
+### Jetson (KnowBuddy)
+
+| Surface | URL |
+|---------|-----|
+| **KnowBuddy Remote URL** | `http://172.16.90.20:8765` |
+| Alternate NodePort | `http://172.16.90.20:30765` |
+| Web UI (unchanged) | `http://172.16.90.20:30487` |
+
+Do **not** point KnowBuddy at `:30487` — that is `agentic-orchestration-web`; `/api/v1/direct-agent` and `/api/v1/kb/*` only exist on the engine.
+
+See also: [[Configuration]], [[Web-UI]], [[Releases]], [[Infrastructure]].
