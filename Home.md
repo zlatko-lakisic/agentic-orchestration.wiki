@@ -18,6 +18,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
+| Engine API daemon (KnowBuddy enablement — warm FastAPI sidecar, slices A–D) | [[Engine-daemon-plan]] |
 | Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
 | Platform agent harness (catalog health, CI tiers) | [[Agent-harness-roadmap]] |
@@ -39,6 +40,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **Engine API daemon (unreleased, post-v1.22.0)** — Slices A–D: optional `python -m orchestration.serve`, identity, direct-agent, KB two-tier / deals, resident-model planning. See [[Engine-daemon-plan]], [[Configuration]].
 - **v1.22.0** — Impartial QA advisory default-on; society + static hooks; faithfulness high-risk fails report. See [[Configuration]], [[Releases]].
 - **v1.21.0** — Agent societies K6.2: message bus, society_* tools, moderator_picks/reactive protocols. See [[Agent-societies-roadmap]], [[Releases]].
 - **v1.20.0** — S3/Redis run-store backends for step results (`AGENTIC_RUN_STORE_BACKEND`). See [[Kubernetes-execution-upgrade]], [[Configuration]], [[Releases]].
