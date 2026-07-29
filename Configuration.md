@@ -76,3 +76,8 @@ Never commit `.env` or tokens. `.env` files are gitignored by convention.
 - [[Agent-skills]] — shipped skill inventory
 - [[CLI-reference]]
 - Root `README.md` — summary table
+
+### Impartial QA (v1.19+)
+
+- Opt-in gate: `AGENTIC_IMPARTIAL_QA=1` after `--dynamic` / `--dynamic-iterative` finalization.
+- Combines harness assertions, `evaluate_run_quality` (optional rubric), and faithfulness review; see tool `.env.example`.

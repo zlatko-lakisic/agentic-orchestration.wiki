@@ -47,6 +47,7 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.19.0** | 2026-07-29 | Unified impartial QA gate: assertions + evaluate_run_quality + faithfulness behind AGENTIC_IMPARTIAL_QA |
 | **1.18.0** | 2026-07-29 | Agent societies Phase 0 + K6.1 lite: charter schema/ADR, round-robin society runtime, in-process delegate_task, Jetson research-panel smoke |
 | **1.17.0** | 2026-07-29 | Cloud anonymization Tier 3: reversible tokens, optional Presidio NER, tool-result scrub, local vision preference |
 | **1.16.0** | 2026-07-29 | Cloud anonymization Tier 1+2 (regex scrub + custom YAML patterns + local-only enforcement); Jetson hotfix mounts; nokogiri/DOMPurify Dependabot bumps |
