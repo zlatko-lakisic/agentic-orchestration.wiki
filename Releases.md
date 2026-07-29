@@ -47,6 +47,7 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.23.0** | 2026-07-29 | Engine API daemon (slices A–D): warm FastAPI sidecar, identity, direct-agent, KB two-tier/deals, resident-model planning. See [[Engine-daemon-plan]] |
 | **1.22.0** | 2026-07-29 | Impartial QA deepen: advisory default-on, society/static hooks, faithfulness fail-by-default |
 | **1.21.0** | 2026-07-29 | Societies K6.2: threaded message bus, society_post/read/list, moderator_picks + reactive protocols |
 | **1.20.0** | 2026-07-29 | S3/MinIO + Redis run-store backends for step results; specs stay on PVC; per-step Job retry already shipped |
