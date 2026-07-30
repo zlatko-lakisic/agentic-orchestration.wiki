@@ -40,6 +40,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.26.1** — Catalog VRAM filter uses AMD/Intel detection (not nvidia-only); engine `/health` exposes `hardware` snapshot. See [[Configuration]], [[Releases]].
 - **v1.26.0** — AMD/Intel GPU metrics (macOS system_profiler+IORegistry, Linux amdgpu sysfs) alongside nvidia-smi. See [[Configuration]], [[Releases]].
 - **v1.25.1** — macOS host metrics: Mach CPU + vm_stat memory (Intel/Apple Silicon); Linux MemAvailable-missing no longer lies at 100%. See [[Configuration]], [[Releases]].
 - **Engine API daemon on Jetson** — KnowBuddy Remote URL `http://172.16.90.20:8765` (hostPort); web UI stays `http://172.16.90.20:30487`. Alternate NodePort `30765`. See [[Engine-daemon-plan]], [[Infrastructure]].
