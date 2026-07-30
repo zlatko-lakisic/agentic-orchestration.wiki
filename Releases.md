@@ -47,6 +47,7 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.26.0** | 2026-07-30 | AMD/Intel GPU metrics (macOS IORegistry + system_profiler; Linux amdgpu sysfs) alongside nvidia-smi |
 | **1.25.1** | 2026-07-30 | macOS host metrics (Mach CPU + vm_stat RAM, Intel/Apple Silicon); Linux MemAvailable-missing → usedPercent null |
 | **1.25.0** | 2026-07-30 | Direct-agent JSON mode (`responseFormat` / `jsonSchema`) |
 | **1.24.5** | 2026-07-30 | Windows Ollama teardown verification; Ollama shutdown e2e |
