@@ -40,6 +40,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.25.1** — macOS host metrics: Mach CPU + vm_stat memory (Intel/Apple Silicon); Linux MemAvailable-missing no longer lies at 100%. See [[Configuration]], [[Releases]].
 - **Engine API daemon on Jetson** — KnowBuddy Remote URL `http://172.16.90.20:8765` (hostPort); web UI stays `http://172.16.90.20:30487`. Alternate NodePort `30765`. See [[Engine-daemon-plan]], [[Infrastructure]].
 - **Engine API daemon (unreleased, post-v1.22.0)** — Slices A–D: optional `python -m orchestration.serve`, identity, direct-agent, KB two-tier / deals, resident-model planning. See [[Engine-daemon-plan]], [[Configuration]].
 - **v1.22.0** — Impartial QA advisory default-on; society + static hooks; faithfulness high-risk fails report. See [[Configuration]], [[Releases]].

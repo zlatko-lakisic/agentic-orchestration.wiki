@@ -47,6 +47,14 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.25.1** | 2026-07-30 | macOS host metrics (Mach CPU + vm_stat RAM, Intel/Apple Silicon); Linux MemAvailable-missing → usedPercent null |
+| **1.25.0** | 2026-07-30 | Direct-agent JSON mode (`responseFormat` / `jsonSchema`) |
+| **1.24.5** | 2026-07-30 | Windows Ollama teardown verification; Ollama shutdown e2e |
+| **1.24.4** | 2026-07-30 | Windows: AO-started Ollama dies with AO (Job Object) |
+| **1.24.3** | 2026-07-30 | Host metrics GPU/VRAM block; Windows CPU/RAM sampling |
+| **1.24.2** | 2026-07-30 | Windows host metrics base (GetSystemTimes / GlobalMemoryStatusEx) |
+| **1.24.1** | 2026-07-30 | Patch after 1.24.0 |
+| **1.24.0** | 2026-07-30 | Ollama serve lifecycle for local sidecar |
 | **1.23.0** | 2026-07-29 | Engine API daemon (slices A–D): warm FastAPI sidecar, identity, direct-agent, KB two-tier/deals, resident-model planning. See [[Engine-daemon-plan]] |
 | **1.22.0** | 2026-07-29 | Impartial QA deepen: advisory default-on, society/static hooks, faithfulness fail-by-default |
 | **1.21.0** | 2026-07-29 | Societies K6.2: threaded message bus, society_post/read/list, moderator_picks + reactive protocols |
