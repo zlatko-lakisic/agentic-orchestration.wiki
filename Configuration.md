@@ -51,6 +51,27 @@ See [[Dual-execution-framework]] for architecture and phased rollout. See [[Kube
 - Custom regex scrubbers: `config/anonymize_patterns.yaml` (or `AGENTIC_ANONYMIZE_PATTERNS_PATH`) plus optional `AGENTIC_EXTRA_ANONYMIZE_PATTERNS_PATH`. Each entry has `id`, `pattern`, optional `replacement` / `flags` / `enabled`. Applied after built-ins. See `config/anonymize_patterns_examples.yaml`.
 - **Tier 3:** `AGENTIC_ANONYMIZE_REVERSIBLE=1` (default) unique recoverable tokens; `AGENTIC_ANONYMIZE_NER=0` optional Presidio (`requirements-anonymize.txt`); `AGENTIC_ANONYMIZE_TOOL_RESULTS=1` scrub fetch_url / step handoff; `AGENTIC_ANONYMIZE_VISION_LOCAL=1` prefer local vision for video synopsis.
 
+## Engine API daemon (`python -m orchestration.serve`)
+
+Optional warm FastAPI + WebSocket process (KnowBuddy / AO Reach). Extras: `requirements-serve.txt`. See [[Engine-daemon-plan]], [[Reach-and-mTLS]].
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `AGENTIC_SERVE_HOST` | `127.0.0.1` | Bind address. Edge templates use `0.0.0.0` for hostPort **8765**. |
+| `AGENTIC_SERVE_PORT` | `8765` | Engine port (NodePort alternate **30765**). Web UI stays **30487**. |
+| `AGENTIC_JETSON_ENABLE_ENGINE` | `1` | `jetson-deploy.sh` applies the engine Deployment when unset/`1`. |
+| `AGENTIC_SERVE_SESSION_OVERLAY` | _(unset)_ | `1` — ephemeral `session_overlay_register` for Reach `client.*` agents. |
+| `AGENTIC_SERVE_MCP_TUNNEL` | _(unset)_ | `1` — reverse MCP tunnel over the session WebSocket. |
+| `AGENTIC_SERVE_TLS_CERTFILE` | _(unset)_ | Server cert PEM → enables HTTPS/WSS. |
+| `AGENTIC_SERVE_TLS_KEYFILE` | _(unset)_ | Server key PEM. |
+| `AGENTIC_SERVE_TLS_CA_FILE` | _(unset)_ | Client CA PEM → request client certs; app enforces on protected routes. |
+| `AGENTIC_SERVE_TLS_REQUIRE_CLIENT_CERT` | _(on if CA set)_ | `1` require client cert except enroll/CA/health/ping. |
+| `AGENTIC_REQUIRE_IDENTITY` | _(unset)_ | `1` reject missing identity (headers or mTLS cert). |
+| `CREWAI_TESTING` / `CREWAI_TRACING_ENABLED` | engine sets `true` / `false` | Avoid interactive CrewAI prompts in headless pods. |
+
+CLI: `python -m orchestration.serve.mtls init-ca|issue-server|mint-token|print-ca`.  
+APIs: `GET /api/v1/mtls/ca`, `POST /api/v1/mtls/enroll`. Numeric `--san` values are **IP SANs** (for Dart dial-by-IP).
+
 ## Web server (`agentic-orchestration-web/.env`)
 
 | Variable | Role |
@@ -72,6 +93,8 @@ Never commit `.env` or tokens. `.env` files are gitignored by convention.
 
 - [[MCP-providers]] — required env per integration; [awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers) cross-reference
 - [[RAG-sources]] — retrieval corpora (`sqlite-fts`, `embedding`, `hybrid` shipped; known gaps on that page)
+- [[Reach-and-mTLS]] — engine TLS, enroll, Reach client
+- [[Engine-daemon-plan]] — daemon slices and edge URLs
 - [[Agent-skills-roadmap]] — procedural skill catalog env vars and attachment semantics
 - [[Agent-skills]] — shipped skill inventory
 - [[CLI-reference]]

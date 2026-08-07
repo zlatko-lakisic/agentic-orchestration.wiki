@@ -18,7 +18,8 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
-| Engine API daemon (KnowBuddy enablement — warm FastAPI sidecar, slices A–D) | [[Engine-daemon-plan]] |
+| Engine API daemon (KnowBuddy / Reach — warm FastAPI sidecar) | [[Engine-daemon-plan]] |
+| **AO Reach + engine mTLS** (enroll, client certs, edge URLs) | [[Reach-and-mTLS]] |
 | Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
 | Platform agent harness (catalog health, CI tiers) | [[Agent-harness-roadmap]] |
@@ -40,11 +41,15 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 
 ## Recent project updates reflected here
 
+- **v1.29.0** — Engine TLS/mTLS + Reach enrollment (`init-ca` / `mint-token` / `POST /api/v1/mtls/enroll`). Direct Reach↔engine trust (not Warpgate). See [[Reach-and-mTLS]], [[Engine-daemon-plan]], [[Configuration]].
+- **AO Reach v0.4.0** — Dart SDK `ReachMtlsConfig` + `ReachMtlsEnroller`; pin git ref `v0.4.0`.
+- **Edge hosts** — Jetson Ada `https://172.16.90.20:8765` and NVR `https://10.0.10.16:8765` (mTLS required). Web UI remains `:30487`. Server certs use **IP SANs** for dial-by-IP clients (Dart).
+- **v1.28.x** — Speech sidecars + hello advertisement; direct_agent empty-answer / MCP recovery fixes. See [[Releases]].
+- **v1.27.x** — Session overlay + MCP tunnel for Reach; overlay Ollama ensure; Jetson env.host. See [[Engine-daemon-plan]].
 - **v1.26.1** — Catalog VRAM filter uses AMD/Intel detection (not nvidia-only); engine `/health` exposes `hardware` snapshot. See [[Configuration]], [[Releases]].
 - **v1.26.0** — AMD/Intel GPU metrics (macOS system_profiler+IORegistry, Linux amdgpu sysfs) alongside nvidia-smi. See [[Configuration]], [[Releases]].
 - **v1.25.1** — macOS host metrics: Mach CPU + vm_stat memory (Intel/Apple Silicon); Linux MemAvailable-missing no longer lies at 100%. See [[Configuration]], [[Releases]].
-- **Engine API daemon on Jetson** — KnowBuddy Remote URL `http://172.16.90.20:8765` (hostPort); web UI stays `http://172.16.90.20:30487`. Alternate NodePort `30765`. See [[Engine-daemon-plan]], [[Infrastructure]].
-- **Engine API daemon (unreleased, post-v1.22.0)** — Slices A–D: optional `python -m orchestration.serve`, identity, direct-agent, KB two-tier / deals, resident-model planning. See [[Engine-daemon-plan]], [[Configuration]].
+- **Engine API daemon on Jetson / NVR** — engine hostPort **8765**; web UI NodePort **30487**. See [[Engine-daemon-plan]], [[Infrastructure]], [[Reach-and-mTLS]].
 - **v1.22.0** — Impartial QA advisory default-on; society + static hooks; faithfulness high-risk fails report. See [[Configuration]], [[Releases]].
 - **v1.21.0** — Agent societies K6.2: message bus, society_* tools, moderator_picks/reactive protocols. See [[Agent-societies-roadmap]], [[Releases]].
 - **v1.20.0** — S3/Redis run-store backends for step results (`AGENTIC_RUN_STORE_BACKEND`). See [[Kubernetes-execution-upgrade]], [[Configuration]], [[Releases]].

@@ -47,6 +47,10 @@
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **1.29.0** | 2026-08-07 | Engine TLS/mTLS + Reach enrollment (`mtls` CLI, `/api/v1/mtls/*`); cert identity. See [[Reach-and-mTLS]] |
+| **1.28.1** | 2026-08-04 | direct_agent empty-answer / MCP recovery; voice harness; k8s client.* MCP policy |
+| **1.28.0** | 2026-08-03 | Speech sidecars + WS `hello.speech` for Reach SpeechClient |
+| **1.27.0** | 2026-07-30 | Session overlay + MCP tunnel (Reach); follow-on 1.27.x Jetson/overlay fixes |
 | **1.26.1** | 2026-07-30 | Catalog VRAM filtering uses AMD/Intel VRAM; `/health` `hardware` snapshot |
 | **1.26.0** | 2026-07-30 | AMD/Intel GPU metrics (macOS IORegistry + system_profiler; Linux amdgpu sysfs) alongside nvidia-smi |
 | **1.25.1** | 2026-07-30 | macOS host metrics (Mach CPU + vm_stat RAM, Intel/Apple Silicon); Linux MemAvailable-missing → usedPercent null |
@@ -75,7 +79,7 @@
 | **1.9.0** | 2026-07-05 | Tab-scoped web sessions, PWA, planner greet, crew log diagram, simple-chat path |
 | **1.8.0** | 2026-07-03 | Host metrics modal, crew log timestamps, Jetson env template |
 
-Full history: `CHANGELOG.md` in the main repository.
+Full history: `CHANGELOG.md` in the main repository. Companion client: **AO Reach v0.4.0** (mTLS) — [[Reach-and-mTLS]].
 
 **Images:** `ghcr.io/zlatko-lakisic/agentic-orchestrator-coordinator:vX.Y.Z` and `…/agentic-orchestrator-worker:vX.Y.Z` (see [[Infrastructure]]).
 

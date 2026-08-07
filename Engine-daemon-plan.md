@@ -1,19 +1,23 @@
-# Engine API daemon plan (KnowBuddy enablement)
+# Engine API daemon plan (KnowBuddy / Reach enablement)
 
 Canonical detail lives in the repo Pages doc: [`docs/engine-daemon-plan/index.md`](https://zlatkolakisic.github.io/agentic-orchestration/engine-daemon-plan/) (path in monorepo: `docs/engine-daemon-plan/`).
 
 ## Status
 
-**Slices A–D implemented** (unreleased on `main` after **v1.22.0**). Additive and opt-in: CLI (`main.py`) and Node (`server.mjs`) stay the defaults. FastAPI / uvicorn are only in `requirements-serve.txt`.
+**Slices A–D shipped** (from **v1.23.0**). **Session overlay + MCP tunnel** (**v1.27+**). **Speech hello advertisement** (**v1.28+**). **Engine TLS / mTLS + Reach enrollment** (**v1.29.0**).
+
+Additive and opt-in: CLI (`main.py`) and Node (`server.mjs`) stay available. FastAPI / uvicorn / cryptography are in `requirements-serve.txt`.
 
 | Slice | What |
 |-------|------|
-| **A** | `python -m orchestration.serve` — warm FastAPI + WS on `127.0.0.1:8765`, identity middleware, in-process dynamic path |
+| **A** | `python -m orchestration.serve` — warm FastAPI + WS, identity middleware, in-process dynamic path |
 | **B** | Direct-agent fast path, `question_id` concurrent demux, host metrics, latency CI marker |
 | **C** | Additive KB schema / two-tier search / ingest APIs, user dual-read sessions, deal membership auth |
-| **D** | `plan_resident_models` / `detect_vram_gb_available` concurrent VRAM packing |
+| **D** | `plan_resident_models` / concurrent VRAM packing |
+| **Overlay** | `AGENTIC_SERVE_SESSION_OVERLAY` + `AGENTIC_SERVE_MCP_TUNNEL` for Reach `client.*` agents |
+| **mTLS** | Optional TLS; client CA + enroll API for Reach — see [[Reach-and-mTLS]] |
 
-## Quick start
+## Quick start (local cleartext)
 
 ```bash
 cd agentic-orchestration-tool
@@ -22,14 +26,18 @@ cd agentic-orchestration-tool
 ./scripts/smoke_serve.sh
 ```
 
-### Jetson (KnowBuddy)
+## Edge deployments
 
-| Surface | URL |
-|---------|-----|
-| **KnowBuddy Remote URL** | `http://172.16.90.20:8765` |
-| Alternate NodePort | `http://172.16.90.20:30765` |
-| Web UI (unchanged) | `http://172.16.90.20:30487` |
+| Surface | Jetson (Ada) | NVR (AI server) |
+|---------|--------------|-----------------|
+| **Engine (mTLS)** | `https://172.16.90.20:8765` | `https://10.0.10.16:8765` |
+| Alternate NodePort | `30765` | `30765` |
+| Web UI | `http://172.16.90.20:30487` | `http://10.0.10.16:30487` |
 
-Do **not** point KnowBuddy at `:30487` — that is `agentic-orchestration-web`; `/api/v1/direct-agent` and `/api/v1/kb/*` only exist on the engine.
+Cleartext `http://…:8765` is disabled when TLS env is set. Reach / KnowBuddy must use **https** + client cert (or enroll first). Do **not** point them at `:30487`.
 
-See also: [[Configuration]], [[Web-UI]], [[Releases]], [[Infrastructure]].
+Deploy: `git pull` on `/var/projects/agentic-orchestration`, then `bash agentic-orchestration-tool/scripts/jetson-deploy.sh`.
+
+mTLS operator steps: [[Reach-and-mTLS]].
+
+See also: [[Configuration]], [[Infrastructure]], [[Releases]], [[Web-UI]].
