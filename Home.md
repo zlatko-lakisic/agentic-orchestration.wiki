@@ -38,6 +38,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Unit tests, GitHub Actions CI, test tiers | [[Testing-and-CI]] |
 | Versioning, changelog, GitHub Releases | [[Releases]] |
 | WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |
+| Admin **Topology** live graph (component stubs) | [[Topology-dashboard]] |
 | **External integrations** (OpenClaw and future hosts) | [[External-integrations]] |
 | CLI flags and modes | [[CLI-reference]] |
 | Dependencies, upstream projects, licenses | [[Third-party-projects]] |
