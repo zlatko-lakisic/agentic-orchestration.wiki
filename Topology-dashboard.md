@@ -10,7 +10,7 @@ Related: [[System-architecture]], [[Reach-and-mTLS]], [[Engine-daemon-plan]], [[
 
 ### Application
 
-Client-reported presence via Reach sessions, **grouped by required `appId`** (e.g. `knowbuddy`, `comstar`). Each group shows instance count next to the app name, then Client UI / Domain overlays / Local tools for that product. Empty when no Reach client is connected.
+Client-reported presence via Reach sessions, **grouped by required `appId`** (e.g. `knowbuddy`, `comstar`). Apps appear as **minimized panels left-to-right** with instance count; use the chevron to expand one panel (others grey out; only that app’s Client UI / Domain overlays / Local tools are shown). Empty / waiting when no Reach client has registered a session overlay.
 
 ### AO Reach
 
@@ -18,7 +18,7 @@ Client-reported presence via Reach sessions, **grouped by required `appId`** (e.
 
 ### Agentic Orchestration
 
-Engine edge APIs, planner, catalogs, model backends, execution, and platform. Modals label **Owned by app** when session overlays (agents, skills, tunnel MCPs, speech sidecars, harness/planner path) are active for those products.
+Engine edge APIs, planner, catalogs, model backends, execution, and platform. Modals label **Owned by app** when session overlays (agents, skills, tunnel MCPs, speech sidecars, harness/planner path) are active for those products. Agents / MCP / Skills cluster modals also list the live `client.*` ids each connected `appId` registered.
 
 ---
 
@@ -137,17 +137,17 @@ Dynamic planner / runner that turns goals into CrewAI steps. See [[Dynamic-plann
 <a id="catalog"></a>
 ### Catalog cluster
 
-Resolved agent, MCP, or skills catalog cluster used by planning (aggregated — not one node per entry).
+Resolved agent, MCP, or skills catalog cluster used by planning (aggregated — not one node per entry). The modal also lists **Reach session overlays by app** — which `client.*` ids each connected `appId` currently registered.
 
 <a id="catalog-agents"></a>
 ### Agents catalog
 
-Cluster of agent-provider catalog entries available to the planner. See [[Agent-provider-catalog]].
+Cluster of agent-provider catalog entries available to the planner. Live Reach overlays are grouped by `appId` in the modal. See [[Agent-provider-catalog]].
 
 <a id="catalog-mcp"></a>
 ### MCP catalog
 
-Cluster of MCP provider catalog entries available to the planner. See [[MCP-providers]].
+Cluster of MCP provider catalog entries available to the planner. Live Reach tunnel/MCP overlays are grouped by `appId` in the modal. See [[MCP-providers]].
 
 <a id="catalog-skills"></a>
 ### Skills catalog
