@@ -10,15 +10,15 @@ Related: [[System-architecture]], [[Reach-and-mTLS]], [[Engine-daemon-plan]], [[
 
 ### Application
 
-Client-reported presence via Reach sessions. Empty when no Reach client is connected.
+Client-reported presence via Reach sessions, **grouped by required `appId`** (e.g. `knowbuddy`, `comstar`). Each group shows instance count next to the app name, then Client UI / Domain overlays / Local tools for that product. Empty when no Reach client is connected.
 
 ### AO Reach
 
-`ao_reach` SDK surface: session bridge, overlay packing, local MCP host, speech client, mTLS enroller.
+`ao_reach` SDK surface: session bridge, overlay packing, local MCP host, speech client, mTLS enroller. Node modals show **Owned by app** when connected products currently use that Reach component.
 
 ### Agentic Orchestration
 
-Engine edge APIs, planner, catalogs, model backends, execution, and platform.
+Engine edge APIs, planner, catalogs, model backends, execution, and platform. Modals label **Owned by app** when session overlays (agents, skills, tunnel MCPs, speech sidecars, harness/planner path) are active for those products.
 
 ---
 
@@ -28,6 +28,11 @@ Engine edge APIs, planner, catalogs, model backends, execution, and platform.
 ### Generic node
 
 A live topology component reported by the current deployment.
+
+<a id="app"></a>
+### App (`appId`)
+
+Header for one Reach product identity. Sublabel is how many connected instances (sessions) advertise that `appId`.
 
 <a id="ui"></a>
 ### Client UI
