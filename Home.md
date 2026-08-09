@@ -23,7 +23,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
 | Engine API daemon (Reach clients — warm FastAPI sidecar) | [[Engine-daemon-plan]] |
-| **AO Reach + engine mTLS** (enroll, client certs, edge URLs) | [[Reach-and-mTLS]] |
+| **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach + engine mTLS** (enroll, client certs, edge URLs) | [[Reach-and-mTLS]] |
 | Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
 | Platform agent harness (catalog health, CI tiers) | [[Agent-harness-roadmap]] |
@@ -47,7 +47,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 ## Recent project updates reflected here
 
 - **v1.29.0** — Engine TLS/mTLS + Reach enrollment (`init-ca` / `mint-token` / `POST /api/v1/mtls/enroll`). Direct Reach↔engine trust (not Warpgate). See [[Reach-and-mTLS]], [[Engine-daemon-plan]], [[Configuration]].
-- **AO Reach v0.4.0** — Dart SDK `ReachMtlsConfig` + `ReachMtlsEnroller`; pin git ref `v0.4.0`.
+- **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach v0.4.0** — Dart SDK `ReachMtlsConfig` + `ReachMtlsEnroller`; pin git ref `v0.4.0`.
 - **Edge hosts** — Jetson Ada `https://172.16.90.20:8765` and NVR `https://10.0.10.16:8765` (mTLS required). Web UI remains `:30487`. Server certs use **IP SANs** for dial-by-IP clients (Dart).
 - **v1.28.x** — Speech sidecars + hello advertisement; direct_agent empty-answer / MCP recovery fixes. See [[Releases]].
 - **v1.27.x** — Session overlay + MCP tunnel for Reach; overlay Ollama ensure; Jetson env.host. See [[Engine-daemon-plan]].

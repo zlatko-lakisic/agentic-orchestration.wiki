@@ -53,7 +53,7 @@ See [[Dual-execution-framework]] for architecture and phased rollout. See [[Kube
 
 ## Engine API daemon (`python -m orchestration.serve`)
 
-Optional warm FastAPI + WebSocket process (AO Reach clients). Extras: `requirements-serve.txt`. See [[Engine-daemon-plan]], [[Reach-and-mTLS]].
+Optional warm FastAPI + WebSocket process (<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach clients). Extras: `requirements-serve.txt`. See [[Engine-daemon-plan]], [[Reach-and-mTLS]].
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
@@ -339,7 +339,7 @@ When products use LLM meeting split (direct-agent responseFormat json_object), i
 <a id="AGENTIC_OLLAMA_NUM_PARALLEL"></a>
 ### `AGENTIC_OLLAMA_NUM_PARALLEL`
 
-Concurrent Ollama generations (two tagged direct-agent calls on one serve). When AO starts `ollama serve`, it sets OLLAMA_NUM_PARALLEL from AGENTIC_OLLAMA_NUM_PARALLEL, else OLLAMA_NUM_PARALLEL, else defaults to 2. For a user-managed Ollama, export the var yourself before `oll…
+Concurrent Ollama generations (two tagged direct-agent calls on one serve). When Agentic Orchestration starts `ollama serve`, it sets OLLAMA_NUM_PARALLEL from AGENTIC_OLLAMA_NUM_PARALLEL, else OLLAMA_NUM_PARALLEL, else defaults to 2. For a user-managed Ollama, export the var yourself before `oll…
 
 <a id="AGENTIC_OPENAI_PROXY_DYNAMIC_AGENT_PROVIDER_IDS"></a>
 ### `AGENTIC_OPENAI_PROXY_DYNAMIC_AGENT_PROVIDER_IDS`

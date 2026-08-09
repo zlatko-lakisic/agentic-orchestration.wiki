@@ -1,6 +1,6 @@
-# AO Administration Page — Design Handoff
+# <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> Administration Page — Design Handoff
 
-> **Audience:** Claude (or any designer/implementer) building an **Administration** surface for Agentic Orchestration (AO).  
+> **Audience:** Claude (or any designer/implementer) building an **Administration** surface for Agentic Orchestration.  
 > **Date:** 2026-08-07  
 > **Status:** Inventory + IA brief (not an implementation spec).  
 > **Authoritative config source:** `agentic-orchestration-tool/.env.example` (inline comments).  
@@ -21,9 +21,9 @@
 
 ---
 
-## 1. Product overview (what AO is)
+## 1. Product overview
 
-**Agentic Orchestration** is a **model-agnostic multi-agent orchestration engine** on CrewAI, plus a Node WebSocket chat UI, optional FastAPI **engine daemon**, Kubernetes execution, and client connectors (OpenClaw, AO Reach).
+**Agentic Orchestration** is a **model-agnostic multi-agent orchestration engine** on CrewAI, plus a Node WebSocket chat UI, optional FastAPI **engine daemon**, Kubernetes execution, and client connectors (OpenClaw, <img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach).
 
 Thesis: get closer to general task processing by modeling a **coordinator loop** (plan → execute step → replan) with catalogs, tools (MCP), memory (sessions/KB/learning), and impartial QA — not by betting on one vendor model.
 
@@ -33,9 +33,9 @@ Thesis: get closer to general task processing by modeling a **coordinator loop**
 |---------|----------------|----------------|------|
 | **Orchestration CLI** | `agentic-orchestration-tool/` (`main.py`) | n/a | Dynamic/iterative/society/static workflows |
 | **Web chat UI** | `agentic-orchestration-web/` | `3847` local; Jetson NodePort **30487** | Browser chat over WebSocket; spawns Python CLI per message (or uses engine) |
-| **Engine daemon** | `python -m orchestration.serve` | **8765** (NodePort **30765**) | Warm FastAPI + WS for AO Reach clients; KB APIs; direct-agent; mTLS |
-| **AO Reach** | `agentic-orchestration-reach` | client SDK | Session overlays (`client.*` agents) + reverse MCP tunnel + optional speech/mTLS |
-| **OpenClaw plugin** | `agentic-orchestration-openclaw` | host plugin | `POST /api/v1/orchestrate` bridge; MCP catalog sync to AO |
+| **Engine daemon** | `python -m orchestration.serve` | **8765** (NodePort **30765**) | Warm FastAPI + WS for <img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach clients; KB APIs; direct-agent; mTLS |
+| **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach** | `agentic-orchestration-reach` | client SDK | Session overlays (`client.*` agents) + reverse MCP tunnel + optional speech/mTLS |
+| **OpenClaw plugin** | `agentic-orchestration-openclaw` | host plugin | `POST /api/v1/orchestrate` bridge; MCP catalog sync to Agentic Orchestration |
 | **K8s stack** | `deploy/k8s/` | — | Coordinator, warm-pool, delegation broker, run-store PVC, MCP gateways |
 | **Vertical overlays** | `examples/verticals/` | healthcare **3850**, logistics **3851** | Domain context + extra agent/MCP YAML |
 
@@ -145,7 +145,7 @@ Use this as the **feature checklist** for Admin “Overview / Status” and for 
 | **Delegation broker** | `k8s_delegate_task` child Jobs (`AGENTIC_K8S_DELEGATION_ENABLED`) |
 | **Jetson deploy** | `jetson-deploy.sh`; NodePort 30487 web; optional engine 8765 |
 | **OpenClaw** | Orchestrate bridge + MCP sync hostPath |
-| **AO Reach clients** | Engine WS overlays + MCP tunnel + mTLS enroll |
+| **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach clients** | Engine WS overlays + MCP tunnel + mTLS enroll |
 | **Verticals** | Healthcare, logistics overlays |
 
 ### 3.7 Harness / verification
@@ -392,7 +392,7 @@ Admin could expose KB search / ingest / deal wipe for operators.
 | Integration | Config | Admin needs |
 |-------------|--------|-------------|
 | **OpenClaw** | Plugin config + `ORCHESTRATE_API_KEY`; MCP path `/openclaw/mcp-providers` | Base URL to web `:30487`; show sync path status |
-| **AO Reach** | Overlay + tunnel + optional mTLS/speech | Engine URL `:8765` not web port; overlay TTL/limits |
+| **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach** | Overlay + tunnel + optional mTLS/speech | Engine URL `:8765` not web port; overlay TTL/limits |
 | **Speech** | `AGENTIC_SPEECH_*` | Enable + advertise STT/TTS URLs + token |
 | **Home Assistant** | URL + token | Test connection |
 | **Search MCPs** | Tavily/Brave/Exa keys + URLs | |
@@ -450,7 +450,7 @@ Admin could expose KB search / ingest / deal wipe for operators.
 | `HUGGINGFACE_API_BASE` | unset | Custom endpoint |
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama HTTP |
 | `OLLAMA_API_BASE` | (Jetson host gateway) | LiteLLM planner Ollama base |
-| `OLLAMA_NUM_PARALLEL` | 2 when AO starts serve | Concurrent generations |
+| `OLLAMA_NUM_PARALLEL` | 2 when Agentic Orchestration starts serve | Concurrent generations |
 | `ROUTER_OLLAMA_MODEL` | `llama3.2` | Static workflow router |
 | `VLLM_BASE_URL` / `VLLM_API_KEY` | unset | TPU vLLM |
 | `JETSTREAM_BASE_URL` / `JETSTREAM_API_KEY` | unset | TPU JetStream |
@@ -806,7 +806,7 @@ Deploy workflow (git only on device): push → `git pull` → `jetson-deploy.sh`
 ### Admin → Overview
 
 ```
-[AO Admin]  Overview | Credentials | Planner | Catalogs | Execution | Memory | Security | Integrations
+[<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Admin]  Overview | Credentials | Planner | Catalogs | Execution | Memory | Security | Integrations
 
 Status
   Web: healthy · pid 123 · :30487
@@ -883,7 +883,7 @@ Orchestrate API key: [••••]  (OpenClaw / bridge)
 
 ## 13. One-paragraph brief for Claude
 
-Build an **AO Administration** page separate from chat Run settings. AO is a catalog-driven multi-agent orchestrator (CrewAI) with a Node WebSocket UI, optional FastAPI engine for Reach clients, Kubernetes warm-pool execution, OpenClaw bridge, sessions/KB/learning, MCP/skills/RAG, societies, and heavy env-based configuration. Inventory every capability and env var from `.env.example` / `env.jetson` / wiki Configuration; organize UI into Overview, Credentials, Planner defaults, Catalogs, Execution/K8s/Engine, Memory & QA, Security (identity, deals, mTLS, API keys), Integrations (OpenClaw, Reach, speech, HA), and Verticals. Today there is no Admin API — design must state how config is persisted and how secrets/restarts work. Do not conflate per-run chat toggles with operator configuration; do not point Reach clients at the web NodePort.
+Build an **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Administration** page separate from chat Run settings. Agentic Orchestration is a catalog-driven multi-agent orchestrator (CrewAI) with a Node WebSocket UI, optional FastAPI engine for Reach clients, Kubernetes warm-pool execution, OpenClaw bridge, sessions/KB/learning, MCP/skills/RAG, societies, and heavy env-based configuration. Inventory every capability and env var from `.env.example` / `env.jetson` / wiki Configuration; organize UI into Overview, Credentials, Planner defaults, Catalogs, Execution/K8s/Engine, Memory & QA, Security (identity, deals, mTLS, API keys), Integrations (OpenClaw, Reach, speech, HA), and Verticals. Today there is no Admin API — design must state how config is persisted and how secrets/restarts work. Do not conflate per-run chat toggles with operator configuration; do not point Reach clients at the web NodePort.
 
 ---
 

@@ -56,7 +56,7 @@
 | **1.25.1** | 2026-07-30 | macOS host metrics (Mach CPU + vm_stat RAM, Intel/Apple Silicon); Linux MemAvailable-missing → usedPercent null |
 | **1.25.0** | 2026-07-30 | Direct-agent JSON mode (`responseFormat` / `jsonSchema`) |
 | **1.24.5** | 2026-07-30 | Windows Ollama teardown verification; Ollama shutdown e2e |
-| **1.24.4** | 2026-07-30 | Windows: AO-started Ollama dies with AO (Job Object) |
+| **1.24.4** | 2026-07-30 | Windows: platform-started Ollama dies with the orchestrator (Job Object) |
 | **1.24.3** | 2026-07-30 | Host metrics GPU/VRAM block; Windows CPU/RAM sampling |
 | **1.24.2** | 2026-07-30 | Windows host metrics base (GetSystemTimes / GlobalMemoryStatusEx) |
 | **1.24.1** | 2026-07-30 | Patch after 1.24.0 |
@@ -79,7 +79,7 @@
 | **1.9.0** | 2026-07-05 | Tab-scoped web sessions, PWA, planner greet, crew log diagram, simple-chat path |
 | **1.8.0** | 2026-07-03 | Host metrics modal, crew log timestamps, Jetson env template |
 
-Full history: `CHANGELOG.md` in the main repository. Companion client: **AO Reach v0.4.0** (mTLS) — [[Reach-and-mTLS]].
+Full history: `CHANGELOG.md` in the main repository. Companion client: **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach v0.4.0** (mTLS) — [[Reach-and-mTLS]].
 
 **Images:** `ghcr.io/zlatko-lakisic/agentic-orchestrator-coordinator:vX.Y.Z` and `…/agentic-orchestrator-worker:vX.Y.Z` (see [[Infrastructure]]).
 

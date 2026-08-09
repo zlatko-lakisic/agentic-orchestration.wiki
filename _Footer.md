@@ -1,6 +1,6 @@
 ---
 
-### Agentic Orchestration Wiki
+### <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> Agentic Orchestration Wiki
 
 Quick nav: [[Home]] · [[Architecture]] · [[Dynamic-planning]] · [[MCP-providers]] · [[Workflows-and-router]] · [[Sessions-learning-and-knowledge-base]] · [[Configuration]] · [[CLI-reference]] · [[Web-UI]] · [[Infrastructure]]
 

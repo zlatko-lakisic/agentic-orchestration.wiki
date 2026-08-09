@@ -1,6 +1,6 @@
 # Topology dashboard
 
-Live Admin **Topology** view of the **current deployment** — not a static architecture diagram. It shows what is present right now across three bands (Application, AO Reach, Agentic Orchestration), component health, and the call paths between them. When a Reach client registers overlays, Application nodes appear; when the engine stops answering, its node degrades and paths through it dim.
+Live Admin **Topology** view of the **current deployment** — not a static architecture diagram. It shows what is present right now across three bands (Application, <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> **Reach**, <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> Agentic Orchestration), component health, and the call paths between them. When a Reach client registers overlays, Application nodes appear; when the engine stops answering, its node degrades and paths through it dim.
 
 **Honesty rule:** the diagram may only show what the system reports. Uninstrumented health stays `unknown` (not “healthy”). Edges without telemetry say **no data** (never `0 req/s`). A node the API stops mentioning goes `offline` for a short grace window, then disappears.
 
@@ -62,17 +62,17 @@ Apps appear as **minimized panels left-to-right** with instance count (connected
 | `myapp` | 2 | UI + overlays (`client.domain_expert`, …) + local tools (tunnel MCPs) |
 | `field-client` | 1 | That client’s UI / overlays / tools only |
 
-AO never sees the client’s internal screens — only what the session **advertised** (agents, MCPs, skills, tunnels, speech sidecars).
+The platform never sees the client’s internal screens — only what the session **advertised** (agents, MCPs, skills, tunnels, speech sidecars).
 
 OpenClaw may appear in this band as a separate presence when a session id looks like OpenClaw; its path to the Web UI is the **bypass** edge (see [[#openclaw]]).
 
-### AO Reach
+### <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> Reach
 
 `ao_reach` SDK surface ([`agentic-orchestration-reach`](https://github.com/zlatko-lakisic/agentic-orchestration-reach)): session bridge, overlay packing, local MCP host, speech client, mTLS enroller. Node modals show **Owned by app** when connected clients currently use that Reach component (e.g. Session bridge owned by every connected `appId`; Local MCP host only by apps with tunnel MCPs).
 
 Reach talks to the **engine** (`https`/`wss` :8765), not Warpgate / Web UI :30487. See [[Reach-and-mTLS]].
 
-### Agentic Orchestration
+### <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> Agentic Orchestration
 
 Engine edge APIs, planner, catalogs, model backends, execution, and platform — ranked top-to-bottom:
 
@@ -137,7 +137,7 @@ Sessions are loaded from the engine admin API (`GET /api/v1/admin/reach-sessions
 <a id="ui"></a>
 ### Client UI
 
-Client UI that connected through AO Reach. AO sees only what the session advertised — not the client’s internal screens, routes, or widgets.
+Client UI that connected through <img src="assets/ao-mark.svg" alt="AO" width="18" height="18" style="vertical-align:-3px" /> **Reach**. The platform sees only what the session advertised — not the client’s internal screens, routes, or widgets.
 
 **Example:** two different client apps both appear as “Client UI” under their respective `appId` panels. Topology does not show product-specific screens — only that a Reach session exists for that client.
 
@@ -452,7 +452,7 @@ MCP sidecar containers attached to workers for tool execution (k8s / warm-pool p
 <a id="platform"></a>
 ### Platform
 
-Cluster / host platform layer (k3s node, Jetson, or NVR). Sublabel may reflect `AGENTIC_EDGE_PLATFORM`. This is structural context for where AO is running — not a substitute for the Infrastructure runbooks. See [[Infrastructure]], [[System-architecture]].
+Cluster / host platform layer (k3s node, Jetson, or NVR). Sublabel may reflect `AGENTIC_EDGE_PLATFORM`. This is structural context for where Agentic Orchestration is running — not a substitute for the Infrastructure runbooks. See [[Infrastructure]], [[System-architecture]].
 
 **Typical edge hosts (lab):** Jetson `172.16.90.20`, NVR `10.0.10.16`.
 
