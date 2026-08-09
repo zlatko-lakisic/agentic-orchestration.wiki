@@ -51,24 +51,24 @@ Phase 1 probes typically cover **Engine** (`/health` on :8765) and **Web UI** (t
 
 ### Application
 
-Client-reported presence via Reach sessions, **grouped by required `appId`** (normalized lowercase — e.g. `knowbuddy`, `comstar`). Missing `appId` collapses to `unknown`.
+Client-reported presence via Reach sessions, **grouped by required `appId`** (normalized lowercase — e.g. `myapp`, `field-client`). Missing `appId` collapses to `unknown`.
 
 Apps appear as **minimized panels left-to-right** with instance count (connected sessions). Use the chevron to expand one panel: other apps grey out; only that app’s Client UI / Domain overlays / Local tools are laid out. Empty / waiting when no Reach client has registered a session overlay.
 
-**Example — two products side by side**
+**Example — two clients side by side**
 
 | Panel | Instances | When expanded you see |
 |---|---|---|
-| `knowbuddy` | 2 | UI + overlays (`client.plant_expert`, …) + local tools (tunnel MCPs) |
-| `comstar` | 1 | That product’s UI / overlays / tools only |
+| `myapp` | 2 | UI + overlays (`client.domain_expert`, …) + local tools (tunnel MCPs) |
+| `field-client` | 1 | That client’s UI / overlays / tools only |
 
-AO never sees the product’s internal screens — only what the session **advertised** (agents, MCPs, skills, tunnels, speech sidecars).
+AO never sees the client’s internal screens — only what the session **advertised** (agents, MCPs, skills, tunnels, speech sidecars).
 
 OpenClaw may appear in this band as a separate presence when a session id looks like OpenClaw; its path to the Web UI is the **bypass** edge (see [[#openclaw]]).
 
 ### AO Reach
 
-`ao_reach` SDK surface ([`agentic-orchestration-reach`](https://github.com/zlatko-lakisic/agentic-orchestration-reach)): session bridge, overlay packing, local MCP host, speech client, mTLS enroller. Node modals show **Owned by app** when connected products currently use that Reach component (e.g. Session bridge owned by every connected `appId`; Local MCP host only by apps with tunnel MCPs).
+`ao_reach` SDK surface ([`agentic-orchestration-reach`](https://github.com/zlatko-lakisic/agentic-orchestration-reach)): session bridge, overlay packing, local MCP host, speech client, mTLS enroller. Node modals show **Owned by app** when connected clients currently use that Reach component (e.g. Session bridge owned by every connected `appId`; Local MCP host only by apps with tunnel MCPs).
 
 Reach talks to the **engine** (`https`/`wss` :8765), not Warpgate / Web UI :30487. See [[Reach-and-mTLS]].
 
@@ -84,19 +84,19 @@ Engine edge APIs, planner, catalogs, model backends, execution, and platform —
 | 3 | Execution | Execution backend, workers, MCP sidecars |
 | 4 | Platform | k3s / Jetson / NVR, storage / GPU |
 
-Modals label **Owned by app** when session overlays (agents, skills, tunnel MCPs, speech, harness/planner path) are active for those products. Agents / MCP / Skills cluster modals also list the live `client.*` ids each connected `appId` registered.
+Modals label **Owned by app** when session overlays (agents, skills, tunnel MCPs, speech, harness/planner path) are active for those clients. Agents / MCP / Skills cluster modals also list the live `client.*` ids each connected `appId` registered.
 
 ---
 
 ## Worked examples
 
-### KnowBuddy plant kiosk (Reach path)
+### Reach client path
 
-1. Kiosk enrolls mTLS (once) → **mTLS enroller** → engine **mTLS enrol**.
+1. Client enrolls mTLS (once) → **mTLS enroller** → engine **mTLS enrol**.
 2. **Session bridge** opens `wss://<edge>:8765/ws` with client cert.
-3. **Overlay packer** loads YAML under the product’s overlay root → registers `client.*` agents/MCPs/skills.
-4. Topology Application band shows `knowbuddy` with instance count; expand → Client UI, Overlay source, Local tools.
-5. Planner later resolves catalog agents **plus** those session overlays; catalog modal lists `knowbuddy → client.plant_expert, …`.
+3. **Overlay packer** loads YAML under the client’s overlay root → registers `client.*` agents/MCPs/skills.
+4. Topology Application band shows that `appId` with instance count; expand → Client UI, Overlay source, Local tools.
+5. Planner later resolves catalog agents **plus** those session overlays; catalog modal lists `myapp → client.domain_expert, …`.
 6. When a step needs a device-local MCP, engine **mcp_tunnel** fires a **reverse tunnel** up into **Local MCP host**.
 
 ### OpenClaw host (bypass path)
@@ -128,7 +128,7 @@ Components that are never deployed for this install are hidden unless you enable
 
 Header for one Reach product identity. Sublabel is how many connected instances (sessions) advertise that `appId`.
 
-**Example:** `knowbuddy · 2 instances` means two concurrent Reach sessions registered overlays with `appId: "knowbuddy"`. Expand the panel to see that product’s UI / overlays / local-tools column; other apps stay greyed.
+**Example:** `myapp · 2 instances` means two concurrent Reach sessions registered overlays with `appId: "myapp"`. Expand the panel to see that client’s UI / overlays / local-tools column; other apps stay greyed.
 
 Sessions are loaded from the engine admin API (`GET /api/v1/admin/reach-sessions`) and grouped by `appId`.
 
@@ -137,9 +137,9 @@ Sessions are loaded from the engine admin API (`GET /api/v1/admin/reach-sessions
 <a id="ui"></a>
 ### Client UI
 
-Client or kiosk UI that connected through AO Reach. AO sees only what the session advertised — not the product’s internal screens, routes, or widgets.
+Client UI that connected through AO Reach. AO sees only what the session advertised — not the client’s internal screens, routes, or widgets.
 
-**Example:** a Flutter KnowBuddy kiosk and a Comstar operator console both appear as “Client UI” under their respective `appId` panels. Topology does not show “Plant map screen” or “Ticket queue” — only that a Reach session exists for that product.
+**Example:** two different client apps both appear as “Client UI” under their respective `appId` panels. Topology does not show product-specific screens — only that a Reach session exists for that client.
 
 ---
 
@@ -148,11 +148,11 @@ Client or kiosk UI that connected through AO Reach. AO sees only what the sessio
 
 Domain overlays the client advertised for this session (plant knowledge, vertical packs, and similar). Sublabel often shows how many `client.*` agent (or related) ids are live.
 
-**Example:** KnowBuddy packs plant-care agents from `overlayRoot/agent_providers/*.yaml`. After register, the Overlay source node might read `2 client.*` while the Agents catalog modal lists:
+**Example:** a client packs domain agents from `overlayRoot/agent_providers/*.yaml`. After register, the Overlay source node might read `2 client.*` while the Agents catalog modal lists:
 
 ```text
-knowbuddy
-  · client.plant_expert
+myapp
+  · client.domain_expert
   · client.summarizer
 ```
 
@@ -165,7 +165,7 @@ Those ids are **session-scoped** overlays, not permanent entries in `config/agen
 
 MCP tools hosted on the client device and reverse-tunneled into the engine via Reach. Sublabel is typically the tunnel / local MCP count.
 
-**Example:** a kiosk advertises:
+**Example:** a client advertises:
 
 ```json
 {
@@ -174,7 +174,7 @@ MCP tools hosted on the client device and reverse-tunneled into the engine via R
 }
 ```
 
-The engine rewrites `tunnel://…` to call back through the session WebSocket into the device’s Local MCP host — so planners can use on-device tools without opening inbound ports on the kiosk. See [[#local-mcp-host]] and [[#edge-reverse-tunnel]].
+The engine rewrites `tunnel://…` to call back through the session WebSocket into the device’s Local MCP host — so planners can use on-device tools without opening inbound ports on the client. See [[#local-mcp-host]] and [[#edge-reverse-tunnel]].
 
 ---
 
@@ -201,23 +201,23 @@ Responsibilities typically include:
 - Responding to `mcp_tunnel_request` frames
 - Optional `direct_agent` turns and speech capability discovery from `hello`
 
-**Example ownership:** with `knowbuddy` and `comstar` both connected, the Session bridge modal shows **Owned by app: knowbuddy, comstar**.
+**Example ownership:** with `myapp` and `field-client` both connected, the Session bridge modal shows **Owned by app: myapp, field-client**.
 
 ---
 
 <a id="overlay-packer"></a>
 ### Overlay packer
 
-Packs client overlays before they hit the engine session-overlay API. Reads YAML under the product’s `overlayRoot` (agent providers, skills, MCP descriptors), prefixes / shapes them as `client.*` entries, and sends them on the session WebSocket.
+Packs client overlays before they hit the engine session-overlay API. Reads YAML under the client’s `overlayRoot` (agent providers, skills, MCP descriptors), prefixes / shapes them as `client.*` entries, and sends them on the session WebSocket.
 
 **Conceptual register payload:**
 
 ```json
 {
   "type": "session_overlay_register",
-  "appId": "knowbuddy",
+  "appId": "myapp",
   "ttlSeconds": 3600,
-  "agents": [{ "id": "client.plant_expert" }],
+  "agents": [{ "id": "client.domain_expert" }],
   "mcps": [{
     "id": "client.filesystem_local",
     "streamable_http": { "url": "tunnel://session-mcp/filesystem" }
@@ -235,9 +235,9 @@ Ack returns accepted `agentIds` / `mcpIds` / `skillIds` and `expiresAt`. Require
 
 Client-side MCP host. The engine’s `mcp_tunnel` calls **back up** into this host (reverse tunnel).
 
-On the device this is often a loopback `mcp-proxy` (or equivalent) for stdio MCP servers. The engine never dials the kiosk’s LAN address; it sends a tunnel request on the existing authenticated session and the host executes the tool locally.
+On the device this is often a loopback `mcp-proxy` (or equivalent) for stdio MCP servers. The engine never dials the client’s LAN address; it sends a tunnel request on the existing authenticated session and the host executes the tool locally.
 
-**Example path:** Planner selects `client.filesystem_local` → worker/engine issues tool call → `mcp_tunnel` → Local MCP host → filesystem MCP on the kiosk → response framed back on the session WS.
+**Example path:** Planner selects `client.filesystem_local` → worker/engine issues tool call → `mcp_tunnel` → Local MCP host → filesystem MCP on the client → response framed back on the session WS.
 
 Owned by apps that currently advertise tunnel MCPs.
 
@@ -266,7 +266,7 @@ Enrollment is one-time (or renewal); session auth afterward is the client cert, 
 
 Engine daemon (`python -m orchestration.serve`) — session overlay, MCP tunnel, direct agent, speech hello, and mTLS enroll. Typically **hostPort 8765** (NodePort **30765** on k3s). Probed via `/health`.
 
-Reach / KnowBuddy must target the engine, **never** Web UI :30487. If `AGENTIC_JETSON_ENABLE_ENGINE=0`, the engine node may show as not deployed / unknown rather than failed. See [[Engine-daemon-plan]], [[Infrastructure]].
+Reach clients must target the engine, **never** Web UI :30487. If `AGENTIC_JETSON_ENABLE_ENGINE=0`, the engine node may show as not deployed / unknown rather than failed. See [[Engine-daemon-plan]], [[Infrastructure]].
 
 ---
 
@@ -298,7 +298,7 @@ Env: `AGENTIC_SERVE_MCP_TUNNEL`. Without this, Local tools / Local MCP host node
 <a id="endpoint-direct-agent"></a>
 ### direct_agent
 
-Direct-agent chat path that skips full dynamic planning for simple turns. Reach (or HTTP `POST /api/v1/direct-agent`) can ask a single agent without the full Planner → CrewAI plan loop — useful for low-latency kiosk replies.
+Direct-agent chat path that skips full dynamic planning for simple turns. Reach (or HTTP `POST /api/v1/direct-agent`) can ask a single agent without the full Planner → CrewAI plan loop — useful for low-latency client replies.
 
 See [[Dynamic-planning]] for the full planner path this bypasses.
 
@@ -369,8 +369,8 @@ Cluster of agent-provider catalog entries available to the planner (from `config
 ```text
 Catalog: 183 agents · …
 Reach overlays by app
-  knowbuddy — client.plant_expert, client.summarizer
-  comstar — client.ticket_triage
+  myapp — client.domain_expert, client.summarizer
+  field-client — client.local_tools
 ```
 
 See [[Agent-provider-catalog]].
@@ -500,7 +500,7 @@ A streaming path (WebSocket or chunked HTTP) between components. Long-dash patte
 
 Engine calling back up into a Reach-hosted local MCP host — drawn **upward** with a distinct dash. This is the distinguishing Reach mechanism: tools stay on the device; the engine does not open inbound ports to the client.
 
-**Example:** `engine/mcp-tunnel` → `reach/local-mcp-host` while a KnowBuddy step reads a local file via `client.filesystem_local`.
+**Example:** `engine/mcp-tunnel` → `reach/local-mcp-host` while a client step reads a local file via `client.filesystem_local`.
 
 ---
 
@@ -518,7 +518,7 @@ Capability advertisement (not request traffic). Dotted pattern.
 
 OpenClaw path that skips Reach and hits the Web UI directly, routed on the **right margin** so the skip is spatially obvious.
 
-**Example:** OpenClaw plugin → `http://<jetson>:30487` orchestrate API, while KnowBuddy stays on `https://<jetson>:8765` via Reach.
+**Example:** OpenClaw plugin → `http://<jetson>:30487` orchestrate API, while Reach clients stay on `https://<jetson>:8765`.
 
 ---
 
@@ -526,7 +526,7 @@ OpenClaw path that skips Reach and hits the Web UI directly, routed on the **rig
 
 | Port | Role |
 |---|---|
-| **8765** | Engine hostPort (`AGENTIC_SERVE_PORT`) — Reach / KnowBuddy |
+| **8765** | Engine hostPort (`AGENTIC_SERVE_PORT`) — Reach clients |
 | **30765** | Engine NodePort (alternate in-cluster access) |
 | **30487** | Web UI / Admin NodePort — browsers, OpenClaw, Traefik |
 | **8090 / 8091** | Speech STT / TTS (when enabled) |

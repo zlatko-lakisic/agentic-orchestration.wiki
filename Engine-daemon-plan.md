@@ -1,4 +1,4 @@
-# Engine API daemon plan (KnowBuddy / Reach enablement)
+# Engine API daemon plan (Reach client enablement)
 
 Canonical detail lives in the repo Pages doc: [`docs/engine-daemon-plan/index.md`](https://zlatkolakisic.github.io/agentic-orchestration/engine-daemon-plan/) (path in monorepo: `docs/engine-daemon-plan/`).
 
@@ -34,7 +34,7 @@ cd agentic-orchestration-tool
 | Alternate NodePort | `30765` | `30765` |
 | Web UI | `http://172.16.90.20:30487` | `http://10.0.10.16:30487` |
 
-Cleartext `http://…:8765` is disabled when TLS env is set. Reach / KnowBuddy must use **https** + client cert (or enroll first). Do **not** point them at `:30487`.
+Cleartext `http://…:8765` is disabled when TLS env is set. Reach clients must use **https** + client cert (or enroll first). Do **not** point them at `:30487`.
 
 Deploy: `git pull` on `/var/projects/agentic-orchestration`, then `bash agentic-orchestration-tool/scripts/jetson-deploy.sh`.
 

@@ -85,7 +85,7 @@ Requires `openssl` on PATH for enrollment. Pin SDK: Reach git ref `v0.4.0`.
 | Jetson (`172.16.90.20`, `omega-jetson-orin`) | Edge / Ada | `https://172.16.90.20:8765` | `http://172.16.90.20:30487` |
 | NVR (`10.0.10.16`, `nvr.mostardesigns.com`) | AI server | `https://10.0.10.16:8765` | `http://10.0.10.16:30487` |
 
-Do **not** point Reach / KnowBuddy at `:30487` — that is the Node web UI.
+Do **not** point Reach clients at `:30487` — that is the Node web UI.
 
 Server cert SANs must include **IP Address:** entries for any IP URL clients use. Re-issue after the IP-SAN fix:
 

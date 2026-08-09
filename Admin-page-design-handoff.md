@@ -33,7 +33,7 @@ Thesis: get closer to general task processing by modeling a **coordinator loop**
 |---------|----------------|----------------|------|
 | **Orchestration CLI** | `agentic-orchestration-tool/` (`main.py`) | n/a | Dynamic/iterative/society/static workflows |
 | **Web chat UI** | `agentic-orchestration-web/` | `3847` local; Jetson NodePort **30487** | Browser chat over WebSocket; spawns Python CLI per message (or uses engine) |
-| **Engine daemon** | `python -m orchestration.serve` | **8765** (NodePort **30765**) | Warm FastAPI + WS for KnowBuddy / AO Reach; KB APIs; direct-agent; mTLS |
+| **Engine daemon** | `python -m orchestration.serve` | **8765** (NodePort **30765**) | Warm FastAPI + WS for AO Reach clients; KB APIs; direct-agent; mTLS |
 | **AO Reach** | `agentic-orchestration-reach` | client SDK | Session overlays (`client.*` agents) + reverse MCP tunnel + optional speech/mTLS |
 | **OpenClaw plugin** | `agentic-orchestration-openclaw` | host plugin | `POST /api/v1/orchestrate` bridge; MCP catalog sync to AO |
 | **K8s stack** | `deploy/k8s/` | — | Coordinator, warm-pool, delegation broker, run-store PVC, MCP gateways |
@@ -145,7 +145,7 @@ Use this as the **feature checklist** for Admin “Overview / Status” and for 
 | **Delegation broker** | `k8s_delegate_task` child Jobs (`AGENTIC_K8S_DELEGATION_ENABLED`) |
 | **Jetson deploy** | `jetson-deploy.sh`; NodePort 30487 web; optional engine 8765 |
 | **OpenClaw** | Orchestrate bridge + MCP sync hostPath |
-| **AO Reach / KnowBuddy** | Engine WS overlays + MCP tunnel + mTLS enroll |
+| **AO Reach clients** | Engine WS overlays + MCP tunnel + mTLS enroll |
 | **Verticals** | Healthcare, logistics overlays |
 
 ### 3.7 Harness / verification
@@ -883,7 +883,7 @@ Orchestrate API key: [••••]  (OpenClaw / bridge)
 
 ## 13. One-paragraph brief for Claude
 
-Build an **AO Administration** page separate from chat Run settings. AO is a catalog-driven multi-agent orchestrator (CrewAI) with a Node WebSocket UI, optional FastAPI engine for Reach/KnowBuddy, Kubernetes warm-pool execution, OpenClaw bridge, sessions/KB/learning, MCP/skills/RAG, societies, and heavy env-based configuration. Inventory every capability and env var from `.env.example` / `env.jetson` / wiki Configuration; organize UI into Overview, Credentials, Planner defaults, Catalogs, Execution/K8s/Engine, Memory & QA, Security (identity, deals, mTLS, API keys), Integrations (OpenClaw, Reach, speech, HA), and Verticals. Today there is no Admin API — design must state how config is persisted and how secrets/restarts work. Do not conflate per-run chat toggles with operator configuration; do not point Reach clients at the web NodePort.
+Build an **AO Administration** page separate from chat Run settings. AO is a catalog-driven multi-agent orchestrator (CrewAI) with a Node WebSocket UI, optional FastAPI engine for Reach clients, Kubernetes warm-pool execution, OpenClaw bridge, sessions/KB/learning, MCP/skills/RAG, societies, and heavy env-based configuration. Inventory every capability and env var from `.env.example` / `env.jetson` / wiki Configuration; organize UI into Overview, Credentials, Planner defaults, Catalogs, Execution/K8s/Engine, Memory & QA, Security (identity, deals, mTLS, API keys), Integrations (OpenClaw, Reach, speech, HA), and Verticals. Today there is no Admin API — design must state how config is persisted and how secrets/restarts work. Do not conflate per-run chat toggles with operator configuration; do not point Reach clients at the web NodePort.
 
 ---
 

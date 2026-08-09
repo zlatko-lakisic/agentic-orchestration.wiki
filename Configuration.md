@@ -53,7 +53,7 @@ See [[Dual-execution-framework]] for architecture and phased rollout. See [[Kube
 
 ## Engine API daemon (`python -m orchestration.serve`)
 
-Optional warm FastAPI + WebSocket process (KnowBuddy / AO Reach). Extras: `requirements-serve.txt`. See [[Engine-daemon-plan]], [[Reach-and-mTLS]].
+Optional warm FastAPI + WebSocket process (AO Reach clients). Extras: `requirements-serve.txt`. See [[Engine-daemon-plan]], [[Reach-and-mTLS]].
 
 | Variable | Default | Meaning |
 |----------|---------|---------|

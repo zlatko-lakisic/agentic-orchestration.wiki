@@ -22,7 +22,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
-| Engine API daemon (KnowBuddy / Reach — warm FastAPI sidecar) | [[Engine-daemon-plan]] |
+| Engine API daemon (Reach clients — warm FastAPI sidecar) | [[Engine-daemon-plan]] |
 | **AO Reach + engine mTLS** (enroll, client certs, edge URLs) | [[Reach-and-mTLS]] |
 | Agent societies roadmap (K6 — multi-agent autonomy, blackboard, delegation) | [[Agent-societies-roadmap]] |
 | Full list of shipped **agent provider** YAML templates | [[Agent-provider-catalog]] |
