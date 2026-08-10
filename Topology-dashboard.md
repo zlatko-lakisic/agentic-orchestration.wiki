@@ -66,7 +66,7 @@ The Application band has **two labeled families**:
 
 Client-reported Reach presence is **grouped by required `appId`** (normalized lowercase — e.g. `myapp`, `field-client`). Missing `appId` collapses to `unknown`.
 
-Reach apps appear as **wider minimized panels left-to-right** (accordion headers) with instance count (connected sessions). Use the chevron to expand one panel: a group frame grows around that app; other Reach apps grey out; only that app’s Client UI / Domain overlays / Local tools are laid out under the header. When no Reach client has registered a session overlay, the **Reach apps** family (frame + nodes) is hidden.
+Reach apps appear as **wider minimized panels left-to-right** (accordion headers) with instance count (connected sessions) and **client IP count** when the engine reports peer addresses. Use the chevron to expand one panel: a group frame grows around that app; other Reach apps grey out; only that app’s Client UI / Domain overlays / Local tools are laid out under the header. Click the app header for **Connecting IPs** (Reach WebSocket peer). When no Reach client has registered a session overlay, the **Reach apps** family (frame + nodes) is hidden.
 
 **Example — two Reach clients side by side**
 
@@ -96,7 +96,7 @@ Engine edge APIs, planner, catalogs, model backends, execution, and platform —
 | 2 | Capability | Agents / MCP / Skills catalogs, model backends, Ollama / remote LLMs |
 | 3 | Execution | Execution backend, workers, MCP sidecars |
 | 4 | Platform | **Kubernetes** (expandable accordion — see [[#platform-expand]]), storage / GPU |
-| 5 | K8s workloads | Nested only while Kubernetes is expanded ([[#k8s-workload]]) |
+| 5 | K8s inventory | Nested only while Kubernetes is expanded: **nodes → pods**, Services, network paths ([[#platform-expand]]) |
 
 **Owned by app** appears only on Application injection children (Client UI, Domain overlays, Local tools) under a connected `appId`. Shared Reach / AO core (bridge, mTLS enroller, planner, catalogs, speech endpoints, …) stay unlabeled. Agents / MCP / Skills cluster modals still list live `client.*` ids each connected `appId` registered.
 
@@ -144,7 +144,7 @@ Components that are never deployed for this install are hidden unless you enable
 <a id="app"></a>
 ### App (`appId`)
 
-Header for one Reach product identity (wider accordion card — see [[#app-accordion]] / [[#expandable-panels]]). Sublabel is how many connected instances (sessions) advertise that `appId`.
+Header for one Reach product identity (wider accordion card — see [[#app-accordion]] / [[#expandable-panels]]). Sublabel is how many connected instances (sessions) advertise that `appId`, plus distinct client IP count when known.
 
 **Example:** `myapp · 2 instances` means two concurrent Reach sessions registered overlays with `appId: "myapp"`. Expand the panel to see that client’s UI / overlays / local-tools column; other apps stay greyed.
 
@@ -507,12 +507,12 @@ MCP gateway pods attached for tool execution (fetch / filesystem gateways, and s
 #### Expand Kubernetes
 
 1. Chevron on the **Kubernetes** card (wider header) → expand.
-2. A steel-blue dashed **group frame** grows around the platform header plus child workloads.
-3. Child cards appear on the next rank (left → right): Coordinator, Engine, Warm pool, Delegation broker, MCP gateways, Worker jobs, plus any other `agentic-*` labeled workloads.
-4. Sublabel on the platform shows live `ready/total` pods for the namespace; each child shows its own `ready/total`.
-5. Click a workload → Health tab with a **pod table** (phase, ready, restarts, node). Collapse the chevron to hide children and shrink the frame back to the summary card.
+2. A steel-blue dashed **group frame** grows around the platform header plus nested inventory.
+3. **Cluster nodes** appear as groups (internal/host IP on the sublabel). **Pods** stack under each node with **podIP** · workload · phase. **Services** (`agentic-*`) show **clusterIP** and draw **Service → Pod** edges for endpoint paths.
+4. Sublabel on the platform shows live `ready/total` pods and node count; click a node/pod/service for Addresses and the pod table (phase, ready, podIP, hostIP, node, restarts).
+5. Collapse the chevron to hide children and shrink the frame back to the summary card.
 
-Off-cluster (local `ng serve` without an SA) the node stays `unknown` with a note that expand is unavailable — same honesty rule as other probes. The chevron only appears when the in-cluster probe finds at least one deployed workload.
+Off-cluster (local `ng serve` without an SA) the node stays `unknown` with a note that expand is unavailable — same honesty rule as other probes. The chevron only appears when the in-cluster probe finds pods or nodes.
 
 See [[Infrastructure]], [[System-architecture]].
 
@@ -523,7 +523,7 @@ See [[Infrastructure]], [[System-architecture]].
 <a id="k8s-workload"></a>
 ### K8s workload
 
-A Deployment, Job group, or other workload running inside the AO namespace. Shown only while the Kubernetes platform node is expanded ([[#platform-expand]]). Modal Health tab lists member pods. Known roles deep-link below.
+Legacy workload summary cards (still used when node inventory is empty). Prefer node/pod cards under [[#platform-expand]]. Modal Health tab lists member pods with addresses. Known roles deep-link below.
 
 <a id="k8s-coordinator"></a>
 #### Coordinator
