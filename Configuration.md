@@ -80,8 +80,9 @@ APIs: `GET /api/v1/mtls/ca`, `POST /api/v1/mtls/enroll`. Numeric `--san` values 
 | `AGENTIC_PYTHON` | Python executable (defaults to tool `.venv` when present) |
 | `AGENTIC_WEB_HOST` | Bind address (`0.0.0.0` for LAN) |
 | `AGENTIC_WEB_PORT` | Default `3847` |
-| `AGENTIC_ORCHESTRATE_API_KEY` | Bearer/API key for `POST /api/v1/orchestrate` (OpenClaw). Falls back to `AGENTIC_CHAT_COMPLETIONS_API_KEY` when unset. |
-| `AGENTIC_CHAT_COMPLETIONS_API_KEY` | Shared key for chat-completions-compatible proxies and orchestrate fallback. |
+| `AGENTIC_ORCHESTRATE_API_KEY` | Optional env shared-secret fallback for `POST /api/v1/orchestrate` (OpenClaw). Prefer minted API tokens. Falls back to `AGENTIC_CHAT_COMPLETIONS_API_KEY` when unset. |
+| `AGENTIC_CHAT_COMPLETIONS_API_KEY` | Optional env shared-secret fallback for chat-completions / responses proxies and orchestrate. Prefer minted API tokens (`ao_…`). |
+| `AGENTIC_API_TOKENS_DIR` | Directory for hashed API token registry + assigned Admin Web UI secret (`ao-web`). |
 
 See `agentic-orchestration-web/README.md` and [[Web-UI]].
 
