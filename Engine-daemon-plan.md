@@ -28,7 +28,7 @@ cd agentic-orchestration-tool
 
 ## Edge deployments
 
-| Surface | Jetson (Ada) | NVR (AI server) |
+| Surface | ARM edge (`172.16.90.20`) | x86/x64 (`10.0.10.16`) |
 |---------|--------------|-----------------|
 | **Engine (mTLS)** | `https://172.16.90.20:8765` | `https://10.0.10.16:8765` |
 | Alternate NodePort | `30765` | `30765` |

@@ -15,7 +15,7 @@
 3. Prefer **grouped admin sections** over dumping 200+ env vars. Many vars are operator-only (K8s internals, smoke tests, latency CI) and should be **Advanced / hidden**, not first-class form fields.
 4. Secrets (`*_API_KEY`, `*_TOKEN`, TLS keys) must be **write-only / masked** in any UI; never echo back full values.
 5. Distinguish three config planes:
-   - **Process env** (tool `.env` + web `.env` + Jetson `config/env.jetson` merge)
+   - **Process env** (tool `.env` + web `.env` + edge `config/env.jetson` merge)
    - **YAML catalogs** (agents, MCP, skills, RAG, workflows, harnesses, societies)
    - **Runtime state** (sessions, KB SQLite, learning stats, deals membership, mTLS CA material)
 
@@ -32,7 +32,7 @@ Thesis: get closer to general task processing by modeling a **coordinator loop**
 | Surface | Package / repo | Port (typical) | Role |
 |---------|----------------|----------------|------|
 | **Orchestration CLI** | `agentic-orchestration-tool/` (`main.py`) | n/a | Dynamic/iterative/society/static workflows |
-| **Web chat UI** | `agentic-orchestration-web/` | `3847` local; Jetson NodePort **30487** | Browser chat over WebSocket; spawns Python CLI per message (or uses engine) |
+| **Web chat UI** | `agentic-orchestration-web/` | `3847` local; edge NodePort **30487** | Browser chat over WebSocket; spawns Python CLI per message (or uses engine) |
 | **Engine daemon** | `python -m orchestration.serve` | **8765** (NodePort **30765**) | Warm FastAPI + WS for <img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach clients; KB APIs; direct-agent; mTLS |
 | **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach** | `agentic-orchestration-reach` | client SDK | Session overlays (`client.*` agents) + reverse MCP tunnel + optional speech/mTLS |
 | **OpenClaw plugin** | `agentic-orchestration-openclaw` | host plugin | `POST /api/v1/orchestrate` bridge; MCP catalog sync to Agentic Orchestration |
@@ -42,7 +42,7 @@ Thesis: get closer to general task processing by modeling a **coordinator loop**
 ### Trust / identity model (critical for Admin)
 
 - The engine **does not authenticate users itself**. Identity comes from:
-  - Proxy headers (Warpgate / Traefik): `X-Agentic-User-Name`, `X-Agentic-Session-Id` / `X-Warpgate-Session-Id`
+  - Proxy headers (security gateway / reverse proxy): `X-Agentic-User-Name`, `X-Agentic-Session-Id` / `X-Warpgate-Session-Id` (security-gateway / legacy proxy session header)
   - Or **mTLS client cert** (Reach → engine)
 - `AGENTIC_REQUIRE_IDENTITY=1` fails closed if identity missing.
 - **Deal auth** (`AGENTIC_DEAL_AUTH` / implied by require-identity): membership in `__orchestrator_deals__/members.json` with roles `viewer` < `editor` < `owner`.
@@ -69,7 +69,7 @@ Current Web UI (`agentic-orchestration-web/public/index.html` + `app.js`) is a *
 | Agent picker | Optional constrain planner to selected catalog IDs |
 | Attachments | Images/audio/video/docs → `_web_uploads/` |
 | Ratings | Helpful / Not helpful → learning loop |
-| Host metrics modal | CPU / mem / GPU (jtop on Jetson) |
+| Host metrics modal | CPU / mem / GPU (jtop on ARM edge) |
 
 **Admin should be a separate route/page** (e.g. `/admin`) for operators — not mixed into Run settings.
 
@@ -98,7 +98,7 @@ Use this as the **feature checklist** for Admin “Overview / Status” and for 
 | Catalog | Path | Count / notes |
 |---------|------|----------------|
 | **Agent providers** | `config/agent_providers/` (~183 YAML) | Types: `openai`, `anthropic`, `ollama`, `huggingface`, `vllm`, `jetstream` |
-| **Jetson slim catalog** | `config/agent_providers_jetson/` | Edge local-Ollama subset |
+| **Edge slim catalog** | `config/agent_providers_jetson/` | Edge local-Ollama subset |
 | **MCP providers** | `config/mcp_providers/` | 12 shipped (search, HA, fetch, FS, memory, media, Bargo, Xquik, …) |
 | **Agent skills** | `config/agent_skills/` | Procedural playbooks (not tools) |
 | **RAG sources** | `config/rag_sources/` | `sqlite-fts` / `embedding` / `hybrid` |
@@ -143,7 +143,7 @@ Use this as the **feature checklist** for Admin “Overview / Status” and for 
 | **K8s coordinator** | Web + planner in-cluster |
 | **Warm pool** | Reuse workers from PVC queue (`AGENTIC_K8S_WARM_POOL_ENABLED`) |
 | **Delegation broker** | `k8s_delegate_task` child Jobs (`AGENTIC_K8S_DELEGATION_ENABLED`) |
-| **Jetson deploy** | `jetson-deploy.sh`; NodePort 30487 web; optional engine 8765 |
+| **Edge deploy** | `jetson-deploy.sh`; NodePort 30487 web; optional engine 8765 |
 | **OpenClaw** | Orchestrate bridge + MCP sync hostPath |
 | **<img src="assets/ao-mark.svg" alt="AO" width="16" height="16" style="vertical-align:-3px" /> Reach clients** | Engine WS overlays + MCP tunnel + mTLS enroll |
 | **Verticals** | Healthcare, logistics overlays |
@@ -192,7 +192,7 @@ Admin
 **Actions (ops-aware, confirm dialogs):**
 
 - Restart coordinator / engine (document as kubectl — may be out of band for v1 Admin)
-- “Apply Jetson env merge” is deploy-script territory — link docs, don’t reimplement blindly
+- “Apply edge env merge” is deploy-script territory — link docs, don’t reimplement blindly
 
 ### 4.2 Credentials & providers
 
@@ -210,7 +210,7 @@ Admin
 
 **Catalog selection:**
 
-- `AGENTIC_AGENT_PROVIDERS_CATALOG` (e.g. jetson slim vs full)
+- `AGENTIC_AGENT_PROVIDERS_CATALOG` (e.g. edge slim vs full)
 - `AGENTIC_EXTRA_AGENT_PROVIDERS_CATALOG_DIRS`
 - `AGENTIC_OPENAI_PROXY_DYNAMIC_AGENT_PROVIDER_IDS` (comma IDs for OpenAI-proxy / constrained dynamic)
 
@@ -218,14 +218,14 @@ Admin
 
 | Control | Vars / behavior | Default |
 |---------|-----------------|---------|
-| Planner model | `AGENTIC_PLANNER_MODEL` | often unset → openai default; Jetson `ollama/llama3.2:3b` |
+| Planner model | `AGENTIC_PLANNER_MODEL` | often unset → openai default; edge `ollama/llama3.2:3b` |
 | Use LiteLLM | `AGENTIC_PLANNER_USE_LITELLM` | `1` |
 | Max plan steps | `AGENTIC_PLANNER_MAX_STEPS` | `8` |
 | JSON mode | `AGENTIC_PLANNER_JSON_MODE` | `1` |
 | Repair retry | `AGENTIC_PLANNER_REPAIR_RETRY` | `1` |
 | 429 retries / context trim | `AGENTIC_PLANNER_429_RETRIES`, `CONTEXT_TURNS`, `MESSAGE_CHARS` | |
 | Timeout / debug | `AGENTIC_PLANNER_TIMEOUT_SEC`, `DEBUG`, `PROGRESS_LOG` | |
-| Iterative rounds | `AGENTIC_DYNAMIC_ITERATIVE_ROUNDS/MAX/MIN` | 4 / 8 / 1 (Jetson 2/3/1) |
+| Iterative rounds | `AGENTIC_DYNAMIC_ITERATIVE_ROUNDS/MAX/MIN` | 4 / 8 / 1 (edge 2/3/1) |
 | Controller model | `AGENTIC_ITERATIVE_CONTROLLER_MODEL` | |
 | Stream iterative steps | `AGENTIC_DYNAMIC_ITER_STREAM_STEPS` | off |
 | Answer cache | `AGENTIC_ANSWER_CACHE` | on |
@@ -278,13 +278,13 @@ verbose / allow_delegation
 | `bargo_congress` | (catalog) | `BARGO_API_KEY` |
 | `xquik` | (catalog) | `XQUIK_API_KEY` |
 | OpenClaw synced | e.g. `openclaw_filesystem` | hostPath + `AGENTIC_EXTRA_MCP_PROVIDERS_PATH` |
-| Plant knowledge (Jetson) | HTTP | `PLANT_KNOWLEDGE_MCP_URL`, `AGENTIC_K8S_EXTRA_HTTP_MCPS` |
+| Plant knowledge (edge) | HTTP | `PLANT_KNOWLEDGE_MCP_URL`, `AGENTIC_K8S_EXTRA_HTTP_MCPS` |
 
 MCP YAML typically: `id`, `description`, `capabilities`, `good_for`, `planner_hint`, `user_goal_keywords`, transport block (`streamable_http` / stdio command).
 
 #### Skills
 
-Shipped: `echo_skill`, `echo_backstory_skill`, `release_process`, `pr_review` (+ Jetson extras e.g. irrigation).
+Shipped: `echo_skill`, `echo_backstory_skill`, `release_process`, `pr_review` (+ edge extras e.g. irrigation).
 
 Env: `AGENTIC_AGENT_SKILLS_CATALOG`, `EXTRA_AGENT_SKILLS_PATH`, `SKILLS_MAX_CHARS_PER_TASK`, `DISABLE_SKILL_GOAL_MATCH`, `STRICT_SKILL_IDS`.
 
@@ -318,7 +318,7 @@ Default source: `orchestrator_kb` (sqlite-fts over KB).
 | Env secret | `AGENTIC_K8S_ENV_SECRET` | `agentic-orchestrator-env` |
 | Stdio MCP policy | `ALLOW_STDIO_MCPS`, `WORKER_STDIO_MCPS`, `POD_SIDECAR_MCPS`, gateway URLs | |
 | Warm pool | `AGENTIC_K8S_WARM_POOL_ENABLED`, `AGENTIC_WARM_POOL_OLLAMA_PREWARM` | |
-| Delegation | `AGENTIC_K8S_DELEGATION_ENABLED`, timeout | Jetson sets `0` |
+| Delegation | `AGENTIC_K8S_DELEGATION_ENABLED`, timeout | edge sets `0` |
 | GPU scheduling | `GPU_NODE_SELECTOR`, `GPU_PROVIDER_IDS` | |
 | Log format | `AGENTIC_LOG_FORMAT` | `text` \| JSON for Loki |
 | Hardware filter | `ASSUME_GPU/TPU/VRAM`, `AVAILABLE_ARCHITECTURES`, `MAX_VRAM_*`, `DISABLE_HARDWARE_FILTER`, `VRAM_HEURISTICS` | |
@@ -347,7 +347,7 @@ Default source: `orchestrator_kb` (sqlite-fts over KB).
 |------|------|----------------|
 | KB | `AGENTIC_KB`, `KB_MAX_HITS`, `SNIPPET_CHARS`, `DOC_CHARS` | on / 4 / 600 / 20000 |
 | Learning | `AGENTIC_LEARNING`, `LEARNING_EVAL`, `EVAL_MODEL`, goal/output chars | |
-| Final QA | `AGENTIC_FINAL_QA`, `QA_MODEL`, chars | Jetson: off |
+| Final QA | `AGENTIC_FINAL_QA`, `QA_MODEL`, chars | edge: off |
 | Impartial QA | `IMPARTIAL_QA`, `FAIL`, `MIN_SCORE`, `EVAL`, rubric/assertions files, faithfulness* | on, advisory |
 | Anonymize | `ANONYMIZE_CLOUD`, `CLOUD_PROVIDER_TYPES`, pattern paths | on |
 | Tier 3 | `REVERSIBLE`, `NER`, `NER_ENTITIES`, `TOOL_RESULTS`, `VISION_LOCAL/MODEL` | |
@@ -623,7 +623,7 @@ Admin could expose KB search / ingest / deal wipe for operators.
 |----------|---------|--------------|
 | `AGENTIC_AUTO_ENSURE_RUNTIME` | `1` | venv + ollama pull |
 | `AGENTIC_AUTO_ENSURE_OLLAMA_IN_K8S` | off | Allow in-pod ensure |
-| `AGENTIC_OLLAMA_KEEPALIVE` | off / Jetson on | Warm loop |
+| `AGENTIC_OLLAMA_KEEPALIVE` | off / edge on | Warm loop |
 | `AGENTIC_OLLAMA_KEEPALIVE_MODEL(S)` | unset | Tags to keep |
 | `AGENTIC_OLLAMA_KEEP_ALIVE` | `-1` forever | Ollama keep_alive |
 | `AGENTIC_OLLAMA_KEEPALIVE_INTERVAL_MS` | `300000` | Ping interval |
@@ -644,7 +644,7 @@ Admin could expose KB search / ingest / deal wipe for operators.
 | `AGENTIC_WEB_PORT` | `3847` | |
 | `AGENTIC_TOOL_ROOT` | sibling tool | |
 | `AGENTIC_PYTHON` | tool `.venv` | |
-| `AGENTIC_WEB_DEFAULT_RUN_MODE` | unset | Seeds UI (`dynamic` on Jetson) |
+| `AGENTIC_WEB_DEFAULT_RUN_MODE` | unset | Seeds UI (`dynamic` on edge) |
 | `AGENTIC_WEB_DEFAULT_AUTO_ITER` | unset | |
 | `AGENTIC_WEB_DEFAULT_ITERATIVE_ROUNDS/MAX` | unset | |
 | `AGENTIC_WEB_DEFAULT_RESET_SESSION_SIMPLE` | unset | Perf defaults |
@@ -679,7 +679,7 @@ Admin could expose KB search / ingest / deal wipe for operators.
 | `AGENTIC_VERIFY` | on | Post-artifact npm verify |
 | `AGENTIC_ATTACHMENTS_ALLOW_ABSOLUTE` | off | Escape hatch |
 | `AGENTIC_EDGE_PLATFORM` | unset / `jetson` | Edge heuristics |
-| `AGENTIC_OLLAMA_RUNTIME` | `auto` | Jetson runtime detect |
+| `AGENTIC_OLLAMA_RUNTIME` | `auto` | Edge runtime detect |
 | `AGENTIC_LATENCY_*` | CI only | Direct-agent latency tests |
 | `AGENTIC_HOST_METRICS_PROC_ROOT` | `/proc` | Metrics scope |
 | `AGENTIC_JETSON_JTOP_METRICS_PATH` | unset | jtop JSON |
@@ -694,7 +694,7 @@ Admin could expose KB search / ingest / deal wipe for operators.
 |--------|------|---------|
 | GET | `/api/ping` | Instance metadata |
 | GET | `/api/session` | Resolved userName + sessionId |
-| GET | `/api/host-metrics` | CPU/mem/load/uptime (+ GPU on Jetson) |
+| GET | `/api/host-metrics` | CPU/mem/load/uptime (+ GPU on ARM edge) |
 | GET | `/api/agent-providers` | Catalog metadata for picker |
 | POST | `/api/v1/orchestrate` | OpenClaw / host bridge (API key) |
 | POST | `/v1/chat/completions` | OpenAI-compatible proxy → orchestrate |
@@ -741,7 +741,7 @@ Call this out explicitly in the design.
 
 ---
 
-## 8. Jetson / reference deployment profile
+## 8. Edge / reference deployment profile
 
 Tracked overrides: `agentic-orchestration-tool/config/env.jetson` (merged by `jetson-apply-env.sh`).
 
@@ -778,7 +778,7 @@ Deploy workflow (git only on device): push → `git pull` → `jetson-deploy.sh`
 ### Should
 
 1. Overview health cards first (ping, metrics, backend, catalogs loaded).
-2. Presets: `Local laptop`, `Jetson edge`, `Air-gapped K8s`, `Cloud-heavy`.
+2. Presets: `Local laptop`, `ARM edge`, `Air-gapped K8s`, `Cloud-heavy`.
 3. Catalog browser with search/filter by type / hardware / credential status.
 4. Deal membership editor.
 5. mTLS “mint enroll token” wizard with TTL + one-time display.
@@ -812,7 +812,7 @@ Status
   Web: healthy · pid 123 · :30487
   Engine: healthy · TLS on · overlays on · :8765
   Backend: kubernetes · warm-pool on · delegation off
-  Catalogs: 12 agents (jetson) · 14 MCP · 5 skills · 1 RAG
+  Catalogs: 12 agents (edge) · 14 MCP · 5 skills · 1 RAG
   Identity: optional · Deal auth: off
 
 Host   CPU ████░░ 41%   MEM ████████ 78%   GPU ██░░ 22%  [Open metrics]
@@ -850,7 +850,7 @@ Orchestrate API key: [••••]  (OpenClaw / bridge)
 |-------|------|
 | All tool env comments | `agentic-orchestration-tool/.env.example` |
 | Web env | `agentic-orchestration-web/.env.example` |
-| Jetson preset | `agentic-orchestration-tool/config/env.jetson` |
+| Edge preset | `agentic-orchestration-tool/config/env.jetson` |
 | Config docs | `docs/configuration/index.md` / wiki `Configuration.md` |
 | Features summary | `docs/features/index.md` |
 | Web UI | `docs/web-ui/index.md` / wiki `Web-UI.md` |
@@ -874,7 +874,7 @@ Orchestrate API key: [••••]  (OpenClaw / bridge)
 ## 12. Open questions for product (resolve before build)
 
 1. **Persistence:** Does Admin write tool `.env`, web `.env`, k8s Secret `agentic-orchestrator-env`, or a new config store?
-2. **AuthZ:** Who can open `/admin` — Warpgate group, local-only, or mTLS admin cert?
+2. **AuthZ:** Who can open `/admin` — security gateway group, local-only, or mTLS admin cert?
 3. **Scope v1:** Env toggles only, or also catalog YAML CRUD and deal/mTLS wizards?
 4. **Multi-tenant:** Are deals first-class in Admin v1?
 5. **Chat vs engine:** Single Admin for both processes, or engine-only Admin for Reach deployments?

@@ -115,7 +115,7 @@ Stable anchors for the Admin UI (`#VARIABLE_NAME`). Definitions are summarized f
 <a id="AGENTIC_AGENT_PROVIDERS_CATALOG"></a>
 ### `AGENTIC_AGENT_PROVIDERS_CATALOG`
 
-Optional: use a slim catalog (e.g. cloud-only) instead of the full config/agent_providers tree. Jetson gateway calling OpenAI + Claude only: Jetson / edge: local Ollama only (see config/agent_providers_jetson/README.md)
+Optional: use a slim catalog (e.g. cloud-only) instead of the full config/agent_providers tree. Edge gateway calling OpenAI + Claude only: edge local Ollama only (see config/agent_providers_jetson/README.md)
 
 <a id="AGENTIC_ANONYMIZE_CLOUD"></a>
 ### `AGENTIC_ANONYMIZE_CLOUD`
@@ -465,7 +465,7 @@ Engine bind port. Documented in `.env.example` and related wiki pages.
 <a id="AGENTIC_SERVE_SESSION_OVERLAY"></a>
 ### `AGENTIC_SERVE_SESSION_OVERLAY`
 
-Ephemeral per-connection agent/MCP overlays + reverse MCP tunnel (shared Jetson / Warpgate):
+Ephemeral per-connection agent/MCP overlays + reverse MCP tunnel (shared edge / security gateway):
 
 <a id="AGENTIC_SERVE_TLS_CA_FILE"></a>
 ### `AGENTIC_SERVE_TLS_CA_FILE`
@@ -659,7 +659,7 @@ AO treats Ollama as an HTTP service. Who **owns** the process is controlled by `
 | `managed_process` | AO owns a child `ollama serve` (standalone) | Restarts the child |
 | `managed_k8s` | AO owns Deployment `agentic-ollama` | Restarts that Deployment |
 
-**Full guide** (how to enable each path, Jetson vs Ada, migrate scripts): [[Ollama]].
+**Full guide** (how to enable each path, ARM edge vs x86/x64, migrate scripts): [[Ollama]].
 
 Quick links: [[Ollama#external]] · [[Ollama#managed-process]] · [[Ollama#managed-k8s]] · [[Topology-dashboard#k8s-ollama]].
 
@@ -966,7 +966,7 @@ Allow the inline delegate_task tool outside society runs (societies enable it pe
 <a id="AGENTIC_SOCIETY_MAX_TURNS"></a>
 ### `AGENTIC_SOCIETY_MAX_TURNS`
 
-Jetson / edge tracked overrides: config/env.jetson (apply via scripts/jetson-apply-env.sh) The controller will also attempt to estimate remaining rounds; it improves as more rounds complete. Agent societies (K6.1–K6.2) — python main.py --society CHARTER.yaml --goal "..." Budge…
+Edge tracked overrides: config/env.jetson (apply via scripts/jetson-apply-env.sh) The controller will also attempt to estimate remaining rounds; it improves as more rounds complete. Agent societies (K6.1–K6.2) — python main.py --society CHARTER.yaml --goal "..." Budge…
 
 <a id="AGENTIC_SOCIETY_MESSAGE_CHARS"></a>
 ### `AGENTIC_SOCIETY_MESSAGE_CHARS`

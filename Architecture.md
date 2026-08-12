@@ -92,4 +92,4 @@ Under `agentic-orchestration-tool/orchestration/`:
 - **Agent skills:** YAML catalog under `config/agent_skills/` — see [[Agent-skills]].
 - **Custom workflows:** add files under `config/workflows/`; optional `meta` for router inclusion.
 
-See also: [[System-architecture]] (deployed Kubernetes / Jetson component map), [[Agent-provider-catalog]], [[MCP-providers]], [[Agent-skills]], [[Agent-skills-roadmap]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).
+See also: [[System-architecture]] (deployed Kubernetes / edge k3s component map), [[Agent-provider-catalog]], [[MCP-providers]], [[Agent-skills]], [[Agent-skills-roadmap]], [[Configuration]], [[Infrastructure]] (Docker Compose, Ollama sidecar, volumes), [[Dual-execution-framework]] (pluggable execution backends — F0–F3 shipped), [[Kubernetes-execution-upgrade]] (cluster delivery — K3+ pending).

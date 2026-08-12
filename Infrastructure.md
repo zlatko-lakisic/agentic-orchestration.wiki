@@ -2,7 +2,7 @@
 
 This page describes how **Agentic Orchestration** is deployed in production-style setups. For day-to-day local development, start with the root **`README.md`** and package READMEs (`agentic-orchestration-tool/`, `agentic-orchestration-web/`).
 
-**Deployed topology (Jetson / k3s):** see [[System-architecture]] for the component map (coordinator, warm pool, NodePort, Ollama — in-cluster or external — catalogs). Ollama ownership guide: [[Ollama]].
+**Deployed topology (edge k3s):** see [[System-architecture]] for the component map (coordinator, warm pool, NodePort, Ollama — in-cluster or external — catalogs). Ollama ownership guide: [[Ollama]].
 
 ![Deployment scalability and observability](assets/6.png)
 
@@ -12,7 +12,7 @@ This page describes how **Agentic Orchestration** is deployed in production-styl
 |------|--------|
 | **Bare metal / VM** | Install Python 3.12+ and Node 18+; run the web UI with `npm start` and point `AGENTIC_TOOL_ROOT` at the folder that contains `main.py`. |
 | **Docker Compose** | Multi-container stack at the monorepo root (see below). **Keep this wiki section in sync** when you add, rename, or remove services in `docker-compose.yml`. |
-| **Kubernetes / Jetson k3s** | Coordinator + warm pool + delegation broker + **agentic-engine** on-device. Prefer **GHCR pulls** (`AGENTIC_USE_GHCR=1`) over building images on the edge device. |
+| **Kubernetes / edge k3s** | Coordinator + warm pool + delegation broker + **agentic-engine** on-device. Prefer **GHCR pulls** (`AGENTIC_USE_GHCR=1`) over building images on the edge device. |
 
 ## Edge engine + mTLS (v1.29+)
 
@@ -20,10 +20,10 @@ After `jetson-deploy.sh`, the engine listens on hostPort **8765** (NodePort **30
 
 | Host | Engine | Web UI |
 |------|--------|--------|
-| Jetson Ada `172.16.90.20` | `https://172.16.90.20:8765` | `http://172.16.90.20:30487` |
+| ARM edge `172.16.90.20` | `https://172.16.90.20:8765` | `http://172.16.90.20:30487` |
 | NVR `10.0.10.16` | `https://10.0.10.16:8765` | `http://10.0.10.16:30487` |
 
-Reach clients use the **engine** URL with client certificates — not Warpgate, not `:30487`. Operator guide: [[Reach-and-mTLS]]. Per-host overrides: `config/env.host` (gitignored) over `config/env.jetson`.
+Reach clients use the **engine** URL with client certificates — not via the security gateway / Web UI proxy, not `:30487`. Operator guide: [[Reach-and-mTLS]]. Per-host overrides: `config/env.host` (gitignored) over `config/env.jetson` (edge profile env).
 
 ## Docker Compose stack
 
@@ -75,7 +75,7 @@ docker build -f agentic-orchestration-tool/docker/Dockerfile.worker \
 
 See `agentic-orchestration-tool/docker/README.coordinator.md` and `README.worker.md`.
 
-## Jetson / k3s deploy
+## Edge k3s deploy
 
 Repo on device: `/var/projects/agentic-orchestration`. **Git-only** deploys — pull `main`, then run scripts (never `scp` tracked files). Device remote is usually `origin` → GitHub; push from a laptop with `git push github main`.
 
@@ -99,7 +99,7 @@ sudo -E bash agentic-orchestration-tool/scripts/jetson-k3s-deploy.sh
 
 Private packages: set `GITHUB_TOKEN` (or `GHCR_TOKEN`) and optional `GITHUB_USER` before deploy.
 
-**Web UI:** NodePort **`30487`** (`http://<jetson>:30487`). Traefik / Warpgate should target that port. Coordinator uses **`Recreate`** (no `hostPort: 80`) to avoid single-node rollout deadlocks.
+**Web UI:** NodePort **`30487`** (`http://<edge-host>:30487`). Reverse proxy / security gateway should target that port. Coordinator uses **`Recreate`** (no `hostPort: 80`) to avoid single-node rollout deadlocks.
 
 ### Ollama on edge (k3s)
 
@@ -111,11 +111,11 @@ Three supported ownership modes — full detail on [[Ollama]]:
 | **`external`** | Reuse host systemd or another server; pods often use `http://host.k3s.internal:11434`. AO does not restart it. |
 | **`managed_process`** | AO child `ollama serve` — standalone / non-k8s; uncommon on these edge boxes. |
 
-Migrate host systemd → in-cluster: `scripts/jetson-migrate-ollama-to-k8s.sh`. Jetson keeps models on NFS; Ada copies into `var/ollama-models`.
+Migrate host systemd → in-cluster: `scripts/jetson-migrate-ollama-to-k8s.sh`. ARM edge keeps models on NFS; x86/x64 copies into `var/ollama-models`.
 
 ## Kubernetes execution model
 
-Distributed step execution (coordinator + workers, warm pool, run-store PVC) is documented in [[Kubernetes-execution-upgrade]] and [[Dual-execution-framework]]. Jetson ships a working coordinator Deployment; Job-per-step remains on the K8s roadmap phases described there.
+Distributed step execution (coordinator + workers, warm pool, run-store PVC) is documented in [[Kubernetes-execution-upgrade]] and [[Dual-execution-framework]]. Edge ships a working coordinator Deployment; Job-per-step remains on the K8s roadmap phases described there.
 
 ## Related
 
