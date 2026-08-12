@@ -203,7 +203,7 @@ Admin
 | OpenAI | `OPENAI_API_KEY`, `OPENAI_MODEL_NAME`, `OPENAI_BASE_URL` | secret + text | Compatible servers OK |
 | Anthropic | `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` | secret + text | |
 | Hugging Face | `HF_TOKEN` / `HUGGINGFACE_API_KEY`, `HUGGINGFACE_API_BASE` | secret + text | |
-| Ollama | `OLLAMA_HOST`, `OLLAMA_API_BASE`, `ROUTER_OLLAMA_MODEL` | URL | Jetson uses `host.k3s.internal` |
+| Ollama | `AGENTIC_OLLAMA_MODE`, `OLLAMA_API_BASE`, `OLLAMA_HOST`, `ROUTER_OLLAMA_MODEL` | ownership + URL | Modes: external / managed_process / managed_k8s — [[Ollama]] |
 | vLLM / JetStream | `VLLM_BASE_URL`, `VLLM_API_KEY`, `JETSTREAM_BASE_URL`, `JETSTREAM_API_KEY` | URL + secret | TPU endpoints |
 | Keepalive | `AGENTIC_OLLAMA_KEEPALIVE*`, `AGENTIC_OLLAMA_KEEP_ALIVE`, `AGENTIC_OLLAMA_NUM_PARALLEL` | toggles | Warm resident models |
 | Auto-ensure | `AGENTIC_AUTO_ENSURE_RUNTIME`, `AGENTIC_AUTO_ENSURE_OLLAMA_IN_K8S` | toggles | Install/pull models |
@@ -448,8 +448,8 @@ Admin could expose KB search / ingest / deal wipe for operators.
 | `ANTHROPIC_BASE_URL` | Anthropic cloud | Proxy/region |
 | `HF_TOKEN` / `HUGGINGFACE_API_KEY` | unset | Hub Inference |
 | `HUGGINGFACE_API_BASE` | unset | Custom endpoint |
-| `OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama HTTP |
-| `OLLAMA_API_BASE` | (Jetson host gateway) | LiteLLM planner Ollama base |
+| `OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama HTTP (or `http://agentic-ollama:11434` when managed_k8s) |
+| `OLLAMA_API_BASE` | same intent as above | LiteLLM planner Ollama base — pin for ownership mode ([[Ollama]]) |
 | `OLLAMA_NUM_PARALLEL` | 2 when Agentic Orchestration starts serve | Concurrent generations |
 | `ROUTER_OLLAMA_MODEL` | `llama3.2` | Static workflow router |
 | `VLLM_BASE_URL` / `VLLM_API_KEY` | unset | TPU vLLM |

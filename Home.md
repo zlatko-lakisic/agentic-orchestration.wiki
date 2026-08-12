@@ -19,7 +19,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 |--------|------|
 | Repository layout, components, data directories | [[Architecture]] |
 | Deployed Kubernetes / Jetson component map | [[System-architecture]] |
-| Docker Compose, optional Ollama, volumes / networking | [[Infrastructure]] |
+| Docker Compose, k3s / Jetson, Ollama deployment modes | [[Infrastructure]] · [[Ollama]] |
 | Dual execution framework (CrewAI + pluggable backends) | [[Dual-execution-framework]] |
 | K8s execution upgrade roadmap (pod-per-step, phased) | [[Kubernetes-execution-upgrade]] |
 | Engine API daemon (Reach clients — warm FastAPI sidecar) | [[Engine-daemon-plan]] |
@@ -35,6 +35,7 @@ This wiki mirrors the **agentic-orchestration** monorepo: a YAML-driven, model-a
 | `--dynamic`, `--dynamic-iterative`, planner, controller | [[Dynamic-planning]] |
 | Sessions, learning loop, KB, answer cache | [[Sessions-learning-and-knowledge-base]] |
 | Environment variables (authoritative: `.env.example`) | [[Configuration]] |
+| Ollama ownership (external / child process / k8s) | [[Ollama]] |
 | Unit tests, GitHub Actions CI, test tiers | [[Testing-and-CI]] |
 | Versioning, changelog, GitHub Releases | [[Releases]] |
 | WebSocket UI, `AGENTIC_*` web env, scripts | [[Web-UI]] |

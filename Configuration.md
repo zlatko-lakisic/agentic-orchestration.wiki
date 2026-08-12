@@ -11,7 +11,7 @@
 | **OpenAI** | `OPENAI_API_KEY`, `OPENAI_MODEL_NAME`, `OPENAI_BASE_URL` (compatible servers) |
 | **Anthropic** | `ANTHROPIC_API_KEY`, `ANTHROPIC_BASE_URL` |
 | **Hugging Face** | `HF_TOKEN`, `HUGGINGFACE_API_BASE` |
-| **Ollama** | `OLLAMA_HOST`, router model envs |
+| **Ollama** | Ownership modes + `OLLAMA_API_BASE` — see [[Ollama]] / [[#ollama-ownership]] |
 | **Dynamic planner** | `AGENTIC_PLANNER_MODEL`, `AGENTIC_PLANNER_USE_LITELLM`, `AGENTIC_PLANNER_MAX_STEPS`, JSON mode, repair retry, 429 retries, context window truncation |
 | **Sessions** | `AGENTIC_ORCHESTRATOR_*` |
 | **VRAM / hardware** | `AGENTIC_ASSUME_VRAM_GB`, `AGENTIC_MAX_VRAM_FRACTION`, `AGENTIC_MAX_VRAM_GB`, disable filters |
@@ -46,7 +46,7 @@ See [[Dual-execution-framework]] for architecture and phased rollout. See [[Kube
 - `AGENTIC_DYNAMIC_ITER_STREAM_STEPS=1`: emit each iterative round output to stdout instead of only the final synthesis.
 - `AGENTIC_OLLAMA_PULL_PROGRESS_STDERR=1` (default): keep normalized Ollama pull progress lines visible on stderr for web activity/progress UI.
 - `AGENTIC_AUTO_ENSURE_RUNTIME=1` (default): ensure Python `.venv` + `requirements.txt`, and for Ollama agents install/serve/pull models (not only `selfcontained: true`). Set `0` for legacy behaviour.
-- `AGENTIC_AUTO_ENSURE_OLLAMA_IN_K8S=1`: allow Ollama auto-ensure inside kubernetes workers (off by default; host Ollama + `host.k3s.internal` is the Jetson path).
+- `AGENTIC_AUTO_ENSURE_OLLAMA_IN_K8S=1`: allow Ollama auto-ensure inside Kubernetes workers (off by default; workers normally call shared Ollama over HTTP — see [[Ollama]]).
 - `AGENTIC_ANONYMIZE_CLOUD=1` (default): redact emails, phones, SSN-like patterns, API keys, and card-like digit runs before cloud planner/agent calls; also scrub attachment excerpts and session/KB writes. Set `0` to disable. Cloud types: `AGENTIC_CLOUD_PROVIDER_TYPES` (comma list). Goals that ask for offline/private/ollama-only drop those cloud types from the planner catalog and require a non-cloud `AGENTIC_PLANNER_MODEL`.
 - Custom regex scrubbers: `config/anonymize_patterns.yaml` (or `AGENTIC_ANONYMIZE_PATTERNS_PATH`) plus optional `AGENTIC_EXTRA_ANONYMIZE_PATTERNS_PATH`. Each entry has `id`, `pattern`, optional `replacement` / `flags` / `enabled`. Applied after built-ins. See `config/anonymize_patterns_examples.yaml`.
 - **Tier 3:** `AGENTIC_ANONYMIZE_REVERSIBLE=1` (default) unique recoverable tokens; `AGENTIC_ANONYMIZE_NER=0` optional Presidio (`requirements-anonymize.txt`); `AGENTIC_ANONYMIZE_TOOL_RESULTS=1` scrub fetch_url / step handoff; `AGENTIC_ANONYMIZE_VISION_LOCAL=1` prefer local vision for video synopsis.
@@ -580,7 +580,7 @@ Welcome message. Documented in `.env.example` and related wiki pages.
 <a id="ANTHROPIC_API_KEY"></a>
 ### `ANTHROPIC_API_KEY`
 
-Do not set OLLAMA_HOST / OLLAMA_API_BASE in .env when using k8s — jetson-sync-k8s-secret.sh injects host.k3s.internal for both (LiteLLM planner needs OLLAMA_API_BASE).
+Set `OLLAMA_API_BASE` explicitly for your ownership mode (see [[Ollama]]). Do not rely on silent inject of `host.k3s.internal` — edge defaults now use `http://agentic-ollama:11434` when `managed_k8s`.
 
 <a id="ANTHROPIC_BASE_URL"></a>
 ### `ANTHROPIC_BASE_URL`
@@ -659,9 +659,9 @@ AO treats Ollama as an HTTP service. Who **owns** the process is controlled by `
 | `managed_process` | AO owns a child `ollama serve` (standalone) | Restarts the child |
 | `managed_k8s` | AO owns Deployment `agentic-ollama` | Restarts that Deployment |
 
-**Bring your own Ollama:** point `OLLAMA_API_BASE` at any reachable server and leave `auto` or set `external`.
+**Full guide** (how to enable each path, Jetson vs Ada, migrate scripts): [[Ollama]].
 
-**In-cluster Ollama:** `bash agentic-orchestration-tool/scripts/jetson-enable-ollama.sh` (or `AGENTIC_OLLAMA_MODE=managed_k8s` / `AGENTIC_JETSON_ENABLE_OLLAMA=1` before deploy). Topology shows the workload under Kubernetes expand — see [[Topology-dashboard#k8s-ollama]].
+Quick links: [[Ollama#external]] · [[Ollama#managed-process]] · [[Ollama#managed-k8s]] · [[Topology-dashboard#k8s-ollama]].
 
 <a id="OPENAI_API_KEY"></a>
 ### `OPENAI_API_KEY`
