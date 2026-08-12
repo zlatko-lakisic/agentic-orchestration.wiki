@@ -232,6 +232,16 @@ Iterative dynamic controller (when you run --dynamic-iterative --dynamic-iterati
 
 Enable engine on deploy. Documented in `.env.example` and related wiki pages.
 
+<a id="AGENTIC_JETSON_ENABLE_OLLAMA"></a>
+### `AGENTIC_JETSON_ENABLE_OLLAMA`
+
+When `1` (or `AGENTIC_OLLAMA_MODE=managed_k8s`), `jetson-deploy.sh` applies `scripts/jetson-enable-ollama.sh` (in-cluster `agentic-ollama`). See [[#ollama-ownership]].
+
+<a id="AGENTIC_OLLAMA_MODE"></a>
+### `AGENTIC_OLLAMA_MODE`
+
+Ollama ownership: `auto` \| `external` \| `managed_process` \| `managed_k8s`. See [[#ollama-ownership]].
+
 <a id="AGENTIC_K8S_ALLOW_STDIO_MCPS"></a>
 ### `AGENTIC_K8S_ALLOW_STDIO_MCPS`
 
@@ -630,12 +640,28 @@ JetStream base URL. Documented in `.env.example` and related wiki pages.
 <a id="OLLAMA_API_BASE"></a>
 ### `OLLAMA_API_BASE`
 
-Ollama API base. Documented in `.env.example` and related wiki pages.
+Ollama API base URL used by planner / Keepalive / Topology probes. In-cluster managed mode: `http://agentic-ollama:11434`. External/host: e.g. `http://host.k3s.internal:11434`. See [[#ollama-ownership]].
 
 <a id="OLLAMA_HOST"></a>
 ### `OLLAMA_HOST`
 
-Ollama URL (used by workflow router and Ollama providers)
+Ollama URL (used by workflow router and Ollama providers). Prefer `OLLAMA_API_BASE` for AO; keep in sync when both are set.
+
+<a id="ollama-ownership"></a>
+### Ollama ownership
+
+AO treats Ollama as an HTTP service. Who **owns** the process is controlled by `AGENTIC_OLLAMA_MODE`:
+
+| Mode | Meaning | Admin Control restart |
+|------|---------|------------------------|
+| `auto` (default) | Healthy `OLLAMA_API_BASE` / `OLLAMA_HOST` → **external**; else on Kubernetes → **managed_k8s**; else spawn child **managed_process** | Only when owned |
+| `external` | Bring-your-own: configured URL only (never spawn) | Disabled |
+| `managed_process` | AO owns a child `ollama serve` (standalone) | Restarts the child |
+| `managed_k8s` | AO owns Deployment `agentic-ollama` | Restarts that Deployment |
+
+**Bring your own Ollama:** point `OLLAMA_API_BASE` at any reachable server and leave `auto` or set `external`.
+
+**In-cluster Ollama:** `bash agentic-orchestration-tool/scripts/jetson-enable-ollama.sh` (or `AGENTIC_OLLAMA_MODE=managed_k8s` / `AGENTIC_JETSON_ENABLE_OLLAMA=1` before deploy). Topology shows the workload under Kubernetes expand — see [[Topology-dashboard#k8s-ollama]].
 
 <a id="OPENAI_API_KEY"></a>
 ### `OPENAI_API_KEY`
