@@ -12,18 +12,46 @@ Shipped templates live in **`agentic-orchestration-tool/config/agent_providers/`
 | Field | Meaning |
 |-------|---------|
 | `id` | Stable id used in plans and workflow refs. |
-| `type` | `ollama`, `openai`, `anthropic`, `huggingface`, or a custom `PROVIDER_TYPE`. |
-| `model` | Model name / API model id. |
+| `type` | `ollama`, `openai`, `anthropic`, `huggingface`, `object_detection`, `deterministic`, or a custom `PROVIDER_TYPE`. |
+| `model` | Model name / API model id (LLM types). |
 | `role`, `goal`, `backstory` | CrewAI agent fields. |
 | `planner_hint` | Short hint for the planner when choosing providers. |
 | `general_purpose` | When `true`, treated as a broad default (e.g. research); orchestration may omit these from the planner catalog when specialist entries align much better with the user goal lexically (`AGENTIC_DOMAIN_PROVIDER_*` in `.env.example`). |
 | `min_vram_gb` | Optional GPU memory hint for filtering local-capable models. |
 | `verbose`, `allow_delegation` | CrewAI toggles. |
 | Ollama-only | `ollama_host`, `selfcontained` |
+| Object detection | `runtime: onnxruntime`, `weights.uri` + `weights.sha256` (+ optional `format`), `execution_providers`, `input.width` / `input.height`, `confidence_min`, `iou_threshold`, `residency` — see [[#object-detection]]. |
 | Custom | `provider_class`, `provider_options` — see tool README. |
 | Harness | `harness_profile` (optional), `harness.skip_live`, `harness.smoke_override` — see [[Agent-harness-roadmap]]. |
 
 Extra directories: set `AGENTIC_EXTRA_AGENT_PROVIDERS_PATH` (preferred) or `AGENTIC_EXTRA_PROVIDERS_PATH`.
+
+<a id="object-detection"></a>
+## Object detection (`type: object_detection`)
+
+First-class sensing providers that return **typed boxes JSON** (not chat). Engine loads ONNX weights into an artifact cache (`AGENTIC_DETECTION_ARTIFACT_CACHE`), verifies **sha256**, and runs ONNX Runtime with declared EP preference (TensorRT → CUDA → CPU).
+
+Typical fields:
+
+```yaml
+id: detect_yolox_nano
+type: object_detection
+runtime: onnxruntime
+weights:
+  uri: "https://…/yolox_nano.onnx"
+  sha256: "<64 hex>"
+  format: onnx
+execution_providers: [tensorrt, cuda, cpu]
+input: { width: 416, height: 416 }
+confidence_min: 0.3
+iou_threshold: 0.45
+residency: resident
+harness_profile: detection
+```
+
+Call via WS / HTTP `direct_agent` with `images: [{ mimeType, dataBase64, name? }]`. Empty `detections: []` is success. Admin Overview/Components report readiness from engine `/health.detection`; **Ensure ready** downloads weights and warms ORT. Topology node: `models/onnxruntime` ([[Topology-dashboard#models-onnxruntime]]).
+
+Jetson/Ada catalog ships `detect_yolox_nano` under `config/agent_providers_jetson/`.
 
 ## Counts by family
 

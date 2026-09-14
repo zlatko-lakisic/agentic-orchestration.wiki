@@ -480,6 +480,26 @@ See [[Configuration#ollama-ownership]], [[Ollama]], [[Infrastructure]].
 
 ---
 
+<a id="models-onnxruntime"></a>
+### ONNX Runtime
+
+Local **object detection** runtime for catalog entries with `type: object_detection` (e.g. YOLOX ONNX). Topology shows this node when at least one detector is in the agent catalog.
+
+Status comes from engine `GET /health` → `detection` (read-only):
+
+| Signal | Meaning |
+|---|---|
+| ORT import / version | `onnxruntime` available in the engine process |
+| Preferred EP | First match of catalog `execution_providers` against `ort.get_available_providers()` (TensorRT → CUDA → CPU) |
+| Weights cache | Per-entry sha256-verified artifacts under `AGENTIC_DETECTION_ARTIFACT_CACHE` |
+| `gpuDevice` | Host NVIDIA device node present (explains “CUDA listed but unused in pod”) |
+
+**Degraded** when weights are missing or the catalog prefers GPU but only CPU is available (CPU inference still works). **Failed** when detectors are configured but ORT cannot import. Admin **Components → Object detection → Ensure ready** downloads missing weights and warms sessions — it is never called from Topology polls.
+
+See [[Agent-provider-catalog#object-detection]], Admin Components `/components/detection`.
+
+---
+
 <a id="models-remote"></a>
 ### Remote LLMs
 
